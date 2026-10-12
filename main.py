@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.usuarios import cadastro
+from app.api.usuarios import cadastro, auth
 from app.database.session import Base, engine
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -12,3 +12,4 @@ app = FastAPI(title="EventHUB", description="API para gerenciamento de usuários
 
 
 app.include_router(cadastro)
+app.include_router(auth)
