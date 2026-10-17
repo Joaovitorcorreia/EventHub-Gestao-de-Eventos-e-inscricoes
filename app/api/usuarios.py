@@ -13,8 +13,6 @@ import json
 """antes de configurar o alembic, deixar as tables sem nenhum select."""
 
 
-
-
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 limiter = Limiter(key_func=get_remote_address)
@@ -30,12 +28,12 @@ async def criar_usuario(request: Request, usuario: CadastroUsuarioSchema, db=Dep
     if usuario_existente:
         raise HTTPException(status_code=400, detail="Usuário já cadastrado")
 
-    usuario = Usuario(nome=usuario.nome, email=usuario.email, senha=gerar_hash_senha(usuario.senha))
+    usuario = Usuario(nome=usuario.nome, email=usuario.email, senha=gerar_hash_senha(usuario.senha), tipo_de_usuario=usuario.tipo_de_usuario)
     db.add(usuario)
     db.commit()
     db.refresh(usuario)
 
-    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, message="Usuário cadastrado com sucesso.")
+    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, tipo_de_usuario=usuario.tipo_de_usuario, message="Usuário cadastrado com sucesso.")
 
 @cadastro.get("/verificar-usuario", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
@@ -46,15 +44,15 @@ async def verificar_usuario(request: Request, email: str, db=Depends(get_db)):
 
     if cached_usuario:
         dados_usuario = json.loads(cached_usuario)
-        return RespostaUsuarioSchema(nome=dados_usuario["nome"], email=dados_usuario["email"], message="Usuário verificado com sucesso (cache).")
+        return RespostaUsuarioSchema(nome=dados_usuario["nome"], email=dados_usuario["email"], message="Usuário verificado com sucesso.")
 
     usuario = db.query(Usuario).filter(Usuario.email == email).first()
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
 
-    await redis_client.set(cache_key, json.dumps({"nome": usuario.nome, "email": usuario.email}), ex=60)  # Cache por 60 segundos
+    await redis_client.set(cache_key, json.dumps({"nome": usuario.nome, "email": usuario.email, "tipo_de_usuario": usuario.tipo_de_usuario}), ex=60)  # Cache por 60 segundos
 
-    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, message="Usuário verificado com sucesso.")
+    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, tipo_de_usuario=usuario.tipo_de_usuario, message="Usuário verificado com sucesso.")
 
 @cadastro.put("/atualizar-usuario", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
@@ -73,6 +71,8 @@ async def atualizar_usuario(request: Request, usuario_atualizado: AtualizarUsuar
         usuario_existente.email = usuario_atualizado.novo_email
     if usuario_atualizado.nova_senha is not None:
         usuario_existente.senha = gerar_hash_senha(usuario_atualizado.nova_senha)
+    if usuario_atualizado.novo_tipo_de_usuario is not None:
+        usuario_existente.tipo_de_usuario = usuario_atualizado.novo_tipo_de_usuario
 
     db.commit()
     db.refresh(usuario_existente)
@@ -81,7 +81,7 @@ async def atualizar_usuario(request: Request, usuario_atualizado: AtualizarUsuar
     cache_key = f"verificar_usuario:{usuario_existente.email}"
     await redis_client.delete(cache_key)
 
-    return RespostaUsuarioSchema(nome=usuario_existente.nome, email=usuario_existente.email, message="Usuário atualizado com sucesso.")
+    return RespostaUsuarioSchema(nome=usuario_existente.nome, email=usuario_existente.email, tipo_de_usuario=usuario_existente.tipo_de_usuario, message="Usuário atualizado com sucesso.")
 
 @cadastro.delete("/deletar-usuario", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
@@ -101,11 +101,11 @@ async def deletar_usuario(request: Request, token_payload: dict = Depends(verifi
     cache_key = f"verificar_usuario:{usuario.email}"
     await redis_client.delete(cache_key)
 
-    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, message="Usuário deletado com sucesso.")
+    return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, tipo_de_usuario=usuario.tipo_de_usuario, message="Usuário deletado com sucesso.")
 
 @auth.post("/criar-token-de-acesso")
 async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depends(get_db)):
-    #Observação: É necessário somente preencher o campo 'nome' com o email do usuário e a senha, o resto deixar em branco. Somente o email do usuário é aceito como username, não o nome do usuário.
+    """Observação: É necessário somente preencher o campo 'nome' com o email do usuário e a senha, o resto deixar em branco. Somente o email do usuário é aceito como username, não o nome do usuário."""
 
     usuario = db.query(Usuario).filter(Usuario.email == auth_form.username).first()
 

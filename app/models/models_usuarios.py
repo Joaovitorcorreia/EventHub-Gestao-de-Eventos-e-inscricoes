@@ -9,3 +9,4 @@ class Usuario(Base):
     nome = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
     senha = Column(String, nullable=False)
+    tipo_de_usuario = Column(String, nullable=False)
