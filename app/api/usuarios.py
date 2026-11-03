@@ -1,17 +1,18 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter, Request, status
 from app.schemas.schemas_usuarios import CadastroUsuarioSchema, RespostaUsuarioSchema, AtualizarUsuarioSchema
+from app.schemas.schemas_token_refresh import RefreshTokenRequest
 from app.models.models_usuarios import Usuario
 from app.database.session import get_db
 from app.core.security import gerar_hash_senha, verificar_senha
 from app.core.cache import redis_client
-from app.core.auth_token import criar_token, verificar_token, oauth2_scheme
+from app.core.auth_token import criar_token, verificar_token, oauth2_scheme, SECRET_KEY, ALGORITHM
 from fastapi.security import OAuth2PasswordRequestForm
+from datetime import timedelta
+from dotenv import load_dotenv
 import json
-# cria o limitador de requisições
+import jwt
 
-
-"""antes de configurar o alembic, deixar as tables sem nenhum select."""
-
+"""antes de configurar o alembic, deixar as tables sem nenhum registro."""
 
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -58,7 +59,7 @@ async def verificar_usuario(request: Request, email: str, db=Depends(get_db)):
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
 async def atualizar_usuario(request: Request, usuario_atualizado: AtualizarUsuarioSchema, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
     
-    email_usuario = token_payload.get("sub")
+    email_usuario = token_payload.get("email")
 
     usuario_existente = db.query(Usuario).filter(Usuario.email == email_usuario).first()
 
@@ -86,8 +87,9 @@ async def atualizar_usuario(request: Request, usuario_atualizado: AtualizarUsuar
 @cadastro.delete("/deletar-usuario", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
 async def deletar_usuario(request: Request, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
+    """ATENÇÃO: Se você deletar seu cadastro TODOS seus eventos serão EXCLUÍDOS!"""
 
-    email_usuario = token_payload.get("sub")
+    email_usuario = token_payload.get("email")
 
     usuario = db.query(Usuario).filter(Usuario.email == email_usuario).first()
 
@@ -103,6 +105,8 @@ async def deletar_usuario(request: Request, token_payload: dict = Depends(verifi
 
     return RespostaUsuarioSchema(nome=usuario.nome, email=usuario.email, tipo_de_usuario=usuario.tipo_de_usuario, message="Usuário deletado com sucesso.")
 
+""" As rotas de autenticação vai ser úteis no frontend """
+
 @auth.post("/criar-token-de-acesso")
 async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depends(get_db)):
     """Observação: É necessário somente preencher o campo 'nome' com o email do usuário e a senha, o resto deixar em branco. Somente o email do usuário é aceito como username, não o nome do usuário."""
@@ -115,14 +119,60 @@ async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depe
     if not verificar_senha(auth_form.password, usuario.senha):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha incorreta.")
 
-    token_data = {"sub": usuario.email}
-    token = criar_token(data=token_data)
-    return {"access_token": token, "token_type": "bearer"}
+    token_data = {"email": usuario.email, "tipo_de_usuario": usuario.tipo_de_usuario}
+
+# Gera o Access Token (curta duração)
+    access_token = criar_token(data=token_data, expires_delta=timedelta(minutes=15), tipo_token="access")
+
+# Gera o Refresh Token (longa duração)
+    refresh_token = criar_token(data=token_data, expires_delta=timedelta(days=1), tipo_token="refresh")
+
+# Retorna ambos
+    return {"access_token": access_token, "refresh_token": refresh_token, "token_type": "bearer"}
+
+
+@auth.post("/refresh_token")
+async def renovar_token(data: RefreshTokenRequest):
+    try:
+        payload = jwt.decode(data.refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
+        
+        if payload.get("type") != "refresh":
+            raise HTTPException(status_code=401, detail="Token inválido para refresh.")
+            
+        email = payload.get("email")
+        
+        # Gera novos tokens
+        novo_access_token = criar_token(data={"sub": email}, expires_delta=timedelta(minutes=15), tipo_token="access")
+        novo_refresh_token = criar_token(data={"sub": email}, expires_delta=timedelta(days=1), tipo_token="refresh")
+        
+        return {
+            "access_token": novo_access_token,
+            "refresh_token": novo_refresh_token,
+            "token_type": "bearer"
+        }
+        
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Refresh token expirado. Faça login novamente.")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Refresh token inválido.")
+
+
+
+
 
 @auth.get("/verificar_tokens")
 def verificar_tokens(token: str = Depends(oauth2_scheme)):
     payload = verificar_token(token)
+    try:
+        if payload.get("type") != "access":
+            return {"error": "Token inválido para acesso."}
 
-    if "error" in payload:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=payload["error"])
-    return {"message": "Token válido.", "user": payload["sub"]}
+        return payload
+        
+    except jwt.ExpiredSignatureError:
+        return {"error": "Token expirado."}
+    except jwt.InvalidTokenError:
+        return {"error": "Token inválido."}
+
+    return {"message": "Token válido.", "user": payload["email"]}
+
