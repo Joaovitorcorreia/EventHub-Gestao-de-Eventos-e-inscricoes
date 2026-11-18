@@ -8,6 +8,8 @@ from app.database.session import Base
 import os 
 from dotenv import load_dotenv
 from app.models.models_usuarios import Usuario
+from app.models.models_eventos import Eventos
+from app.models.models_inscricao import Inscricao
 
 load_dotenv()
 # this is the Alembic Config object, which provides

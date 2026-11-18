@@ -39,3 +39,15 @@ def verificar_token(token: str = Depends(oauth2_scheme)):
         raise HTTPException(status_code=401, detail="Token expirado.")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token inválido.")
+
+def requer_participante(token_payload: dict = Depends(verificar_token)):
+    tipo = token_payload.get("tipo_de_usuario")
+    if tipo != "Participante":
+        raise HTTPException(status_code=403, detail=f"Acesso restrito a participantes. Seu tipo de usuário é: {tipo}.")
+    return token_payload
+
+def requer_organizador(token_payload: dict = Depends(verificar_token)):
+    tipo = token_payload.get("tipo_de_usuario")
+    if tipo != "Organizador":
+        raise HTTPException(status_code=403, detail=f"Acesso restrito a organizadores. Seu tipo de usuário é: {tipo}.")
+    return token_payload

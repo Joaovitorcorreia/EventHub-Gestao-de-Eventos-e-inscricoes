@@ -1,27 +1,20 @@
-from pydantic import BaseModel, EmailStr, Field
-from typing import Optional, Literal
+from pydantic import BaseModel, EmailStr
+from app.models.models_usuarios import TipoUsuarioEnum
 
 class CadastroUsuarioSchema(BaseModel):
-    nome: str = Field(min_length=1, max_length=100)
+    nome: str
     email: EmailStr
-    senha: str = Field(min_length=6, max_length=100)
-    tipo_de_usuario: Literal["Participante", "Organizador"] = Field(description="Digite 'Organizador' com O maiúsculo ou 'Participante' com P maiúsculo.")
+    senha: str
+    tipo_de_usuario: TipoUsuarioEnum
 
 class RespostaUsuarioSchema(BaseModel):
     nome: str
     email: EmailStr
+    tipo_de_usuario: TipoUsuarioEnum
     message: str
-    tipo_de_usuario: Literal["Participante", "Organizador"]
 
 class AtualizarUsuarioSchema(BaseModel):
-    novo_nome: Optional[str] = Field(min_length=1, max_length=100)
-    novo_email: Optional[EmailStr] = Field(min_length=1, max_length=100)
-    nova_senha: Optional[str] = Field(min_length=6, max_length=100)
-    novo_tipo_de_usuario: Optional[Literal["Participante", "Organizador"]] = Field(description="Digite 'Organizador' com O maiúsculo ou 'Participante' com P maiúsculo. (Opcional)",
-    json_schema_extra = {"exemplo": "Participante ou Organizador"})
-
-
-
-    class Config:
-        from_attributes = True
-    
+    novo_nome: str 
+    novo_email: EmailStr 
+    nova_senha: str 
+    novo_tipo_de_usuario: TipoUsuarioEnum 

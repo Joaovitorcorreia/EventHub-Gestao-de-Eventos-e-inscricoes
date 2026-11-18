@@ -21,6 +21,7 @@ limiter = Limiter(key_func=get_remote_address)
 cadastro = APIRouter(tags=["Cadastro de Usuários"])
 auth = APIRouter(tags=["Autenticação de Usuários"])
 
+
 @cadastro.post("/cadastro-de-usuarios", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")  # Limite de 5 requisições por minuto
 async def criar_usuario(request: Request, usuario: CadastroUsuarioSchema, db=Depends(get_db)):
@@ -108,7 +109,8 @@ async def deletar_usuario(request: Request, token_payload: dict = Depends(verifi
 """ As rotas de autenticação vai ser úteis no frontend """
 
 @auth.post("/criar-token-de-acesso")
-async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depends(get_db)):
+@limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
+async def criar_tokens(request: Request, auth_form: OAuth2PasswordRequestForm = Depends(), db=Depends(get_db)):
     """Observação: É necessário somente preencher o campo 'nome' com o email do usuário e a senha, o resto deixar em branco. Somente o email do usuário é aceito como username, não o nome do usuário."""
 
     usuario = db.query(Usuario).filter(Usuario.email == auth_form.username).first()
@@ -119,7 +121,7 @@ async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depe
     if not verificar_senha(auth_form.password, usuario.senha):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Senha incorreta.")
 
-    token_data = {"email": usuario.email, "tipo_de_usuario": usuario.tipo_de_usuario}
+    token_data = {"email": usuario.email, "tipo_de_usuario": str(usuario.tipo_de_usuario)}
 
 # Gera o Access Token (curta duração)
     access_token = criar_token(data=token_data, expires_delta=timedelta(minutes=15), tipo_token="access")
@@ -132,7 +134,8 @@ async def criar_tokens(auth_form: OAuth2PasswordRequestForm = Depends(), db=Depe
 
 
 @auth.post("/refresh_token")
-async def renovar_token(data: RefreshTokenRequest):
+@limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
+async def renovar_token(request: Request, data: RefreshTokenRequest):
     try:
         payload = jwt.decode(data.refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
         
@@ -161,7 +164,8 @@ async def renovar_token(data: RefreshTokenRequest):
 
 
 @auth.get("/verificar_tokens")
-def verificar_tokens(token: str = Depends(oauth2_scheme)):
+@limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
+def verificar_tokens(request: Request, token: str = Depends(oauth2_scheme)):
     payload = verificar_token(token)
     try:
         if payload.get("type") != "access":

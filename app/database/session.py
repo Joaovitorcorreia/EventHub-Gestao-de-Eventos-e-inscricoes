@@ -16,9 +16,6 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
-from app.models.models_eventos import Eventos
-
-
 def get_db():
     db = SessionLocal()
     try:

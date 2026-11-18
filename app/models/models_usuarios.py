@@ -15,4 +15,6 @@ class Usuario(Base):
     email = Column(String, unique=True, nullable=False)
     senha = Column(String, nullable=False)
     tipo_de_usuario = Column(String, nullable=False)
+
     eventos = relationship("Eventos", back_populates="organizador", cascade="all, delete", passive_deletes=True)
+    inscricoes = relationship("Inscricao", back_populates="participante", cascade="all, delete", passive_deletes=True)

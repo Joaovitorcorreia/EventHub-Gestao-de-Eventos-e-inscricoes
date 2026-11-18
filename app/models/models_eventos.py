@@ -10,4 +10,7 @@ class Eventos(Base):
     descricao = Column(String, nullable=False)
     organizador_email = Column(String, ForeignKey("usuarios.email", ondelete="CASCADE"), nullable=False)
     data = Column(DateTime, nullable=False)
+    capacidade = Column(Integer, nullable=False, server_default='0')
     organizador = relationship("Usuario", back_populates="eventos")
+
+    inscricoes = relationship("Inscricao", back_populates="evento", cascade="all, delete-orphan")

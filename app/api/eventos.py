@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter, Request, status
 from app.schemas.schemas_eventos import CriarEventoSchema, RespostaEvento, VerEvento, AtualizarEventoSchema
 from app.api.usuarios import limiter  # importa o ratelimit do usuarios já criada
-from app.core.auth_token import verificar_token
+from app.core.auth_token import requer_organizador
 from app.models.models_usuarios import TipoUsuarioEnum
 from app.models.models_eventos import Eventos
 from app.database.session import get_db
@@ -12,21 +12,16 @@ evento = APIRouter(tags=["Criação e Gerenciamento de Eventos"])
 
 @evento.post("/cadastro-de-eventos", response_model=RespostaEvento)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def criar_evento(request: Request, evento_in: CriarEventoSchema, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
+async def criar_evento(request: Request, evento_in: CriarEventoSchema, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
 
     email_logado = token_payload.get("email")
-    tipo_usuario = token_payload.get("tipo_de_usuario")
-
-    if tipo_usuario != TipoUsuarioEnum.ORGANIZADOR.value:
-        raise HTTPException(status_code=404, detail="Acesso negado. Apenas organizadores podem criar eventos.")
-
     evento_existente = db.query(Eventos).filter(Eventos.titulo == evento_in.titulo, Eventos.organizador_email == email_logado).first()
 
     if evento_existente:
         raise HTTPException(status_code=404, detail="Evento já criado")
     
     #Criar o evento vinculando o e-mail extraído do Token
-    novo_evento = Eventos(titulo=evento_in.titulo, descricao=evento_in.descricao, organizador_email=email_logado, data=evento_in.data)
+    novo_evento = Eventos(titulo=evento_in.titulo, descricao=evento_in.descricao, organizador_email=email_logado, data=evento_in.data, capacidade=evento_in.capacidade)
 
     db.add(novo_evento)
     db.commit()
@@ -35,18 +30,15 @@ async def criar_evento(request: Request, evento_in: CriarEventoSchema, token_pay
     return RespostaEvento(titulo=evento_in.titulo, 
         descricao=evento_in.descricao, 
         organizador_email=email_logado, 
-        data=evento_in.data, 
+        data=evento_in.data,
+        capacidade=evento_in.capacidade, 
         message="Evento criado com sucesso.")
 
 @evento.get("/verificar-evento", response_model=RespostaEvento)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def verificar_evento(request: Request, evento: VerEvento = Depends(), token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
+async def verificar_evento(request: Request, evento: VerEvento = Depends(), token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
 
     email_logado = token_payload.get("email")
-    tipo_usuario = token_payload.get("tipo_de_usuario")
-
-    if tipo_usuario != TipoUsuarioEnum.ORGANIZADOR.value:
-        raise HTTPException(status_code=404, detail="Acesso negado. Apenas organizadores podem criar eventos.")
 
     cache_key = f"verificar-evento:{email_logado}:{evento.titulo}"
     cached_evento = await redis_client.get(cache_key)
@@ -64,14 +56,15 @@ async def verificar_evento(request: Request, evento: VerEvento = Depends(), toke
     return RespostaEvento(titulo=evento.titulo, 
         descricao=evento_existente.descricao, 
         organizador_email=email_logado, 
-        data=evento_existente.data, 
+        data=evento_existente.data,
+        capacidade=evento_existente.capacidade,
         message="Evento encontrado com sucesso.")
 
     await redis_client.set(cache_key, ex=300)
 
 @evento.put("/atualizar-evento", response_model=RespostaEvento)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoSchema, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
+async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoSchema, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
     email_usuario = token_payload.get("email")
 
     evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_usuario).first()
@@ -85,6 +78,8 @@ async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoS
         evento_existente.descricao = evento_atualizado.descricao
     if evento_atualizado.data is not None:
         evento_existente.data = evento_atualizado.data
+    if evento_atualizado.capacidade is not None:
+        evento_existente.capacidade = evento_atualizado.capacidade
 
     db.commit()
     db.refresh(evento_existente)
@@ -93,15 +88,14 @@ async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoS
     cache_key = f"verificar-evento:{email_usuario}:{evento_existente.titulo}"
     await redis_client.delete(cache_key)
 
-    return RespostaEvento(titulo=evento_existente.titulo, descricao=evento_existente.descricao, organizador_email=email_usuario, data=evento_existente.data, message="Evento atualizado com sucesso.")
+    return RespostaEvento(titulo=evento_existente.titulo, descricao=evento_existente.descricao, organizador_email=email_usuario,capacidade=evento_existente.capacidade, data=evento_existente.data, message="Evento atualizado com sucesso.")
 
 @evento.delete("/deletar-evento")
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def deletar_evento(request: Request, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
+async def deletar_evento(request: Request, evento_titulo: str, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
 
     email_usuario = token_payload.get("email")
-
-    evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_usuario).first()
+    evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_usuario, Eventos.titulo == evento_titulo).first()
 
     if not evento_existente:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
