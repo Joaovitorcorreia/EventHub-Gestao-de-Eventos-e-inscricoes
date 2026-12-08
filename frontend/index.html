@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EventHub</title>
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body>
+        <header>
+            <h1>EventHub</h1>
+            <p>Criações, inscricões e gerenciamento de eventos de forma segura</p>
+        </header>
+        <main>
+            <section id="cadastro">
+                <h2>Gerenciamento de Usuários</h2>
+                <form id="cadastroForm"><h3>Cadastrar Usuário</h3>
+
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" name="nome" required>
+
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+
+                    <label for="senha">Senha:</label>
+                    <input type="password" id="senha" name="senha" required>
+
+                    <label for="tipo_de_usuario">Tipo de Usuário:</label>
+                    <select id="tipo_de_usuario" name="tipo_de_usuario" required>
+                        <option value="Organizador">Organizador</option>
+                        <option value="Participante">Participante</option>
+                    </select>
+
+                    <button type="submit">Cadastrar</button>
+                </form>
+                <div id="cadastroUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="verificarForm"><h3>Verificar Usuário</h3>
+                    <p><span>ATENÇÃO</span>: Para verificar seu cadastro, você precisa estar logado.</p>
+                    <button type="submit">Verificar</button>
+                </form>
+                <div id="verificarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="atualizarForm"><h3>Atualizar Usuário</h3>
+                    <p><span>ATENÇÃO</span>: Para atualizar seu cadastro, você precisa estar logado.</p>
+                    <p><span>OBSERVAÇÃO</span>: Nenhum campo é obrigatório. Preencha apenas os dados que deseja atualizar.</p>
+                    <label for="novo-email">Novo Email:</label>
+                    <input type="email" id="novo-email" name="novo-email">
+
+                    <label for="novo-nome">Novo Nome:</label>
+                    <input type="text" id="novo-nome" name="novo-nome">
+
+                    <label for="nova-senha">Nova Senha:</label>
+                    <input type="password" id="nova-senha" name="nova-senha">
+
+                    <label for="novo-tipo-de-usuario">Novo Tipo de Usuário:</label>
+                    <select id="novo-tipo-de-usuario" name="novo-tipo-de-usuario">
+                        <option value="Organizador">Organizador</option>
+                        <option value="Participante">Participante</option>
+                    </select>
+                    <button type="submit">Atualizar</button>
+                </form>
+                <div id="atualizarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="deletarForm"><h3>Deletar Usuário</h3>
+                    <p><span>ATENÇÃO</span>: Para deletar seu cadastro, você precisa estar logado.</p>
+                    <p><span>ATENÇÃO ORGANIZADORES</span>: Se você deletar seu cadastro, <span>TODOS</span> os eventos que você criou serão deletados também.</p>
+                    <label for="email-deletar">Deletar cadastro</label>
+                    <button type="submit">Deletar</button>
+
+                </form>
+                <div id="deletarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+            </section>
+
+            <section id="esqueciSenha"><h2>Recuperar Senha</h2>
+                <form id="formEsqueciSenha">
+                    <label>E-mail:</label>
+                    <input type="email" id="email-recuperacao" required>
+                    <button type="submit">Enviar Link</button>
+                </form>
+                <div id="resultadoEsqueciSenha"></div>
+            </section>
+
+            <section id="evento">
+                <h2>Gerenciamento de Eventos</h2>
+                <form id="criarEventoForm"><h3>Criar Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para criar um evento, você precisa estar logado e ser um organizador.</p>
+                    <p><span>OBSERVAÇÃO</span>: O email do organizador será preenchido automaticamente com o email do usuário logado.</p>
+                    <p><span>ORIENTAÇÃO</span>: Quando a data do evento passar, ele será automaticamente removido do sistema.</p>
+                    <label for="titulo-evento">Título do Evento:</label>
+                    <input type="text" id="titulo-evento" name="titulo-evento" required>
+
+                    <label for="descricao-evento">Descrição do Evento:</label>
+                    <textarea id="descricao-evento" name="descricao-evento" required></textarea>
+
+                    <label for="email-organizador">Email do Organizador:</label>
+                    <input type="email" id="email-organizador" name="email-organizador" required>
+
+                    <label for="data-evento">Data do Evento:</label>
+                    <input type="datetime-local" id="data-evento" name="data-evento" required>
+
+                    <label for="capacidade-evento">Capacidade do Evento:</label>
+                    <input type="number" id="capacidade-evento" name="capacidade-evento" required>
+
+                    <button type="submit">Criar Evento</button>
+                </form>
+                <div id="criarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="listarEventosForm"><h3>Verificar Eventos</h3>
+                    <p><span>ATENÇÃO</span>: Para verificar os eventos, você precisa estar logado.</p>
+                    <button type="submit">Verificar Eventos</button>
+                </form>
+                <div id="listarEventosResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="atualizar-evento"><h3>Atualizar Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para atualizar um evento, você precisa estar logado e ser o organizador do evento.</p>
+                    <p><span>OBSERVAÇÃO</span>: Nenhum campo é obrigatório. Preencha apenas os dados que deseja atualizar.</p>
+
+                    <label for="titulo-antigo-evento">Título Antigo do Evento:</label>
+                    <input type="text" id="titulo-antigo-evento" name="titulo-antigo-evento" required>
+
+                    <label for="novo-titulo-evento">Novo Título do Evento:</label>
+                    <input type="text" id="novo-titulo-evento" name="novo-titulo-evento">
+
+                    <label for="nova-descricao-evento">Nova Descrição do Evento:</label>
+                    <textarea id="nova-descricao-evento" name="nova-descricao-evento"></textarea>
+
+                    <label for="nova-capacidade-evento">Nova Capacidade do Evento:</label>
+                    <input type="number" id="nova-capacidade-evento" name="nova-capacidade-evento">
+
+                    <label for="nova-data-evento">Nova Data do Evento:</label>
+                    <input type="datetime-local" id="nova-data-evento" name="nova-data-evento">
+
+                    <button type="submit">Atualizar Evento</button>
+
+                </form>
+                <div id="atualizarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+                <form id="deletar-evento"><h3>Deletar Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para deletar um evento, você precisa estar logado e ser o organizador do evento.</p>
+                    <label for="titulo-evento-deletar">Título do Evento:</label>
+                    <input type="text" id="titulo-evento-deletar" name="titulo-evento-deletar" required>
+
+                    <button type="submit">Deletar Evento</button>
+                </form>
+                <div id="deletarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
+
+            </section>
+
+            <section id="inscricoes">
+                <h2>Gerenciamento de Inscrições</h2>
+                <form id="inscreverForm"><h3>Inscrever-se em um Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para se inscrever em um evento, você precisa estar logado e ser um participante.</p>
+                    <label for="titulo-evento-inscricao">Título do Evento:</label>
+                    <input type="text" id="titulo-evento-inscricao" name="titulo-evento-inscricao" required>
+
+                    <button type="submit">Inscrever-se</button>
+                </form>
+                <div id="inscreverResultado" style="margin-top: 20px; font-weight: bold;"></div>
+
+                <form id="listarInscricoesForm"><h3>Verificar Inscrições</h3>
+                    <p><span>ATENÇÃO</span>: Para verificar suas inscrições, você precisa estar logado.</p>
+                    <button type="submit">Verificar Inscrições</button>
+                </form>
+                <div id="listarInscricoesResultado" style="margin-top: 20px; font-weight: bold;"></div>
+
+                <form id="cancelarInscricaoForm"><h3>Cancelar Inscrição</h3>
+                    <p><span>ATENÇÃO</span>: Para cancelar sua inscrição, você precisa estar logado.</p>
+                    <label for="titulo-evento-cancelar">Título do Evento:</label>
+                    <input type="text" id="titulo-evento-cancelar" name="titulo-evento-cancelar" required>
+
+                    <button type="submit">Cancelar Inscrição</button>
+                </form>
+                <div id="cancelarInscricaoResultado" style="margin-top: 20px; font-weight: bold;"></div>
+            </section>
+
+            <section id="eventosDisponiveis">
+                <h2>Eventos Disponíveis</h2>
+                <form id="listarEventosDisponiveisForm"><h3>Verificar Eventos Disponíveis</h3>
+                    <p><span>ATENÇÃO</span>: Para verificar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
+                    <button type="submit">Verificar Eventos Disponíveis</button>
+                </form>
+
+                <form id="filtrarEventosForm"><h3>Filtrar Eventos Disponíveis</h3>
+                    <p><span>ATENÇÃO</span>: Para filtrar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
+                    <label for="filtro-titulo">Filtrar por Título:</label>
+                    <input type="text" id="filtro-titulo" name="filtro-titulo">
+
+                    <label for="filtro-descricao">Filtrar por Descrição:</label>
+                    <input type="text" id="filtro-descricao" name="filtro-descricao">
+
+                    <label for="filtro-organizador">Filtrar por Email do Organizador:</label>
+                    <input type="email" id="filtro-organizador-email" name="filtro-organizador-email">
+
+                    <label for="filtro-dia">Dia:</label>
+                    <input type="number" id="filtro-dia" name="filtro-dia" min="1" max="31">
+
+                    <label for="filtro-mes">Mês:</label>
+                    <input type="number" id="filtro-mes" name="filtro-mes" min="1" max="12">
+
+                    <label for="filtro-ano">Ano:</label>
+                    <input type="number" id="filtro-ano" name="filtro-ano">
+
+                    <label for="filtro-capacidade">Filtrar por Capacidade:</label>
+                    <input type="number" id="filtro-capacidade" name="filtro-capacidade">
+
+                    <button type="submit">Filtrar Eventos Disponíveis</button>
+                </form>
+                <div id="eventosDisponiveisResultado" style="margin-top: 20px; font-weight: bold;"></div>
+            </section>
+
+            <section id="inscricoesAdmin">
+                <h2>Gerenciamento de Inscrições (Admin)</h2>
+                <form id="listarInscricoesAdminForm"><h3>Alterar Inscrições de um Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para alterar as inscrições de um evento, você precisa estar logado e ser o organizador do evento.</p>
+                    <label for="titulo-evento-inscricao-admin">Título do Evento:</label>
+                    <input type="text" id="titulo-evento-inscricao-admin" name="titulo-evento-inscricao-admin" required>
+
+                    <label for="email-participante-inscricao-admin">Email do Participante:</label>
+                    <input type="email" id="email-participante-inscricao-admin" name="email-participante-inscricao-admin" required>
+
+                    <label for="novo-status-participante">Novo Status do Participante:</label>
+                    <select id="novo-status-participante" name="novo-status-participante">
+                        <option value="Pendente">Pendente</option>
+                        <option value="Confirmada">Confirmada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+
+                    <button type="submit">Alterar Status</button>
+                </form>
+                <div id="listarInscricoesAdminResultado" style="margin-top: 20px; font-weight: bold;"></div>
+            </section>
+
+            <section id="login">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <label for="loginEmail">Email:</label>
+                    <input type="email" id="loginEmail" name="loginEmail" required>
+
+                    <label for="loginSenha">Senha:</label>
+                    <input type="password" id="loginSenha" name="loginSenha" required>
+
+                    <button type="submit">Entrar</button>
+                    <div id="loginResultado" style="margin-top: 20px; font-weight: bold; color: green;"></div>
+                </form>
+            </section>
+        </main>
+    </body>
+    <script type="module" src="js/main_user_e_login.js"></script>
+    <script type="module" src="js/main_eventos.js"></script>
+    <script type="module" src="js/main_inscricoes.js"></script>
+    <script type="module" src="js/main_mudar_senha.js"></script>
+</html>

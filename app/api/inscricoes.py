@@ -55,30 +55,27 @@ async def inscrever_evento(request: Request, evento_titulo: str, token_payload: 
         data_inscricao=nova_inscricao.data_inscricao,
         message=msg_sucesso)
     
-@inscricao.get("/verificar-inscricao", response_model=InscricaoResponse)
+@inscricao.get("/verificar-inscricao", response_model=list[InscricaoResponse])
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def verificar_inscricao(request: Request, evento_titulo: str, token_payload: dict = Depends(requer_participante), db=Depends(get_db)):
+async def verificar_inscricao(request: Request, token_payload: dict = Depends(requer_participante), db=Depends(get_db)):
     email_logado = token_payload.get("email")
 
-    cache_key = f"verificar_inscricao:{email_logado}:{evento_titulo}"
+    cache_key = f"verificar_inscricao:{email_logado}"
     cached_inscricao = await redis_client.get(cache_key)
 
     if cached_inscricao:
         inscricao_loads = json.loads(cached_inscricao)
         return inscricao_loads
 
-    evento = db.query(Eventos).filter(Eventos.titulo == evento_titulo).first()
-    if not evento:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evento não encontrado")
-
-    inscricao = db.query(Inscricao).filter(Inscricao.evento_id == evento.id, Inscricao.participante_email == email_logado).first()
-    if not inscricao:
+    inscricoes = db.query(Inscricao).filter(Inscricao.participante_email == email_logado).all()
+    if not inscricoes:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Você não está inscrito neste evento.")
 
-    return InscricaoResponse(evento_titulo=evento.titulo,
-        participante_email=email_logado, status=inscricao.status.value,
-        data_inscricao=inscricao.data_inscricao,
+    return [InscricaoResponse(evento_titulo=insc.evento.titulo,
+        participante_email=email_logado, status=insc.status.value,
+        data_inscricao=insc.data_inscricao,
         message="Inscrição verificada com sucesso.")
+        for insc in inscricoes]
 
 @inscricao.delete("/cancelar-inscricao", response_model=InscricaoResponse)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
@@ -105,8 +102,8 @@ async def cancelar_inscricao(request: Request, evento_titulo: str, token_payload
         
         # Limpar o cache do Redis da pessoa promovida
         # para que quando ela for no "/verificar-inscricao" ela veja que foi confirmada
-        cache_key_promovido = f"verificar_inscricao:{proximo_pendente.participante_email}:{evento_titulo}"
-        await redis_client.delete(cache_key_promovido)
+            cache_key_promovido = f"verificar_inscricao:{proximo_pendente.participante_email}:{evento_titulo}"
+            await redis_client.delete(cache_key_promovido)
 
     cache_key_cancelado = f"verificar_inscricao:{email_logado}:{evento_titulo}"
     await redis_client.delete(cache_key_cancelado)

@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter, Request, status
-from app.schemas.schemas_eventos import CriarEventoSchema, RespostaEvento, VerEvento, AtualizarEventoSchema
+from app.schemas.schemas_eventos import CriarEventoSchema, RespostaEvento, AtualizarEventoSchema
 from app.api.usuarios import limiter  # importa o ratelimit do usuarios já criada
 from app.core.auth_token import requer_organizador
 from app.models.models_usuarios import TipoUsuarioEnum
@@ -34,13 +34,13 @@ async def criar_evento(request: Request, evento_in: CriarEventoSchema, token_pay
         capacidade=evento_in.capacidade, 
         message="Evento criado com sucesso.")
 
-@evento.get("/verificar-evento", response_model=RespostaEvento)
+@evento.get("/verificar-evento", response_model=list[RespostaEvento])
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def verificar_evento(request: Request, evento: VerEvento = Depends(), token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
+async def verificar_evento(request: Request, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
 
     email_logado = token_payload.get("email")
 
-    cache_key = f"verificar-evento:{email_logado}:{evento.titulo}"
+    cache_key = f"verificar-evento:{email_logado}"
     cached_evento = await redis_client.get(cache_key)
 
 
@@ -48,26 +48,27 @@ async def verificar_evento(request: Request, evento: VerEvento = Depends(), toke
         evento_loads = json.loads(cached_evento)
         return evento_loads
 
-    evento_existente = db.query(Eventos).filter(Eventos.titulo == evento.titulo, Eventos.organizador_email == email_logado).first()
+    evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_logado).all()
     if not evento_existente:
         raise HTTPException(status_code=404, detail="Nenhum evento encontrado.")
 
 
-    return RespostaEvento(titulo=evento.titulo, 
-        descricao=evento_existente.descricao, 
+    return [RespostaEvento(titulo=evento.titulo, 
+        descricao=evento.descricao, 
         organizador_email=email_logado, 
-        data=evento_existente.data,
-        capacidade=evento_existente.capacidade,
+        data=evento.data,
+        capacidade=evento.capacidade,
         message="Evento encontrado com sucesso.")
+        for evento in evento_existente]
 
     await redis_client.set(cache_key, ex=300)
 
 @evento.put("/atualizar-evento", response_model=RespostaEvento)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoSchema, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
+async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoSchema, titulo_antigo: str, token_payload: dict = Depends(requer_organizador), db=Depends(get_db)):
     email_usuario = token_payload.get("email")
 
-    evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_usuario).first()
+    evento_existente = db.query(Eventos).filter(Eventos.organizador_email == email_usuario, Eventos.titulo == titulo_antigo).first()
 
     if not evento_existente:
         raise HTTPException(status_code=404, detail="Evento não encontrado")
@@ -88,7 +89,10 @@ async def atualizar_evento(request: Request, evento_atualizado: AtualizarEventoS
     cache_key = f"verificar-evento:{email_usuario}:{evento_existente.titulo}"
     await redis_client.delete(cache_key)
 
-    return RespostaEvento(titulo=evento_existente.titulo, descricao=evento_existente.descricao, organizador_email=email_usuario,capacidade=evento_existente.capacidade, data=evento_existente.data, message="Evento atualizado com sucesso.")
+    return RespostaEvento(titulo=evento_existente.titulo,
+        descricao=evento_existente.descricao, 
+        organizador_email=email_usuario,capacidade=evento_existente.capacidade, data=evento_existente.data, 
+        message="Evento atualizado com sucesso.")
 
 @evento.delete("/deletar-evento")
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")

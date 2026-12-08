@@ -5,10 +5,6 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 load_dotenv()
 
-os.environ["PGCLIENTENDCODING"] = "utf-8"
-os.environ["LC_ALL"] = "C"
-
-
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL")
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 

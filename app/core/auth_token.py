@@ -8,7 +8,7 @@ import os
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/criar-token-de-acesso")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/criar-token-de-acesso")
 
 def criar_token(data: dict, expires_delta: timedelta = None, tipo_token: str = "access"):
     to_encode = data.copy()

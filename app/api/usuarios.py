@@ -39,14 +39,15 @@ async def criar_usuario(request: Request, usuario: CadastroUsuarioSchema, db=Dep
 
 @cadastro.get("/verificar-usuario", response_model=RespostaUsuarioSchema)
 @limiter.limit("5/minute", error_message="Limite de requisições excedido. Por favor, tente novamente mais tarde.")
-async def verificar_usuario(request: Request, email: str, db=Depends(get_db)):
+async def verificar_usuario(request: Request, token_payload: dict = Depends(verificar_token), db=Depends(get_db)):
 
+    email = token_payload.get("email")
     cache_key = f"verificar_usuario:{email}"
     cached_usuario = await redis_client.get(cache_key)
 
     if cached_usuario:
         dados_usuario = json.loads(cached_usuario)
-        return RespostaUsuarioSchema(nome=dados_usuario["nome"], email=dados_usuario["email"], message="Usuário verificado com sucesso.")
+        return RespostaUsuarioSchema(nome=dados_usuario["nome"], email=dados_usuario["email"], tipo_de_usuario=dados_usuario["tipo_de_usuario"], message="Usuário verificado com sucesso.")
 
     usuario = db.query(Usuario).filter(Usuario.email == email).first()
     if not usuario:
@@ -70,6 +71,15 @@ async def atualizar_usuario(request: Request, usuario_atualizado: AtualizarUsuar
     if usuario_atualizado.novo_nome is not None:
         usuario_existente.nome = usuario_atualizado.novo_nome
     if usuario_atualizado.novo_email is not None:
+
+        if usuario_atualizado.novo_email != usuario_existente.email:
+            email_existente = db.query(Usuario).filter(Usuario.email == usuario_atualizado.novo_email).first()
+            if email_existente:
+                raise HTTPException(status_code=400, detail="O novo email já está em uso por outro usuário.")
+
+        if usuario_atualizado.novo_email == email_usuario:
+            raise HTTPException(status_code=400, detail="O novo email não pode ser o mesmo que o email atual.")
+                
         usuario_existente.email = usuario_atualizado.novo_email
     if usuario_atualizado.nova_senha is not None:
         usuario_existente.senha = gerar_hash_senha(usuario_atualizado.nova_senha)

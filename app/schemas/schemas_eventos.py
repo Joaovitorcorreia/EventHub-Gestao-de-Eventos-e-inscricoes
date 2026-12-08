@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
+from typing import Optional
 
 class CriarEventoSchema(BaseModel):
     titulo: str
@@ -16,11 +17,11 @@ class RespostaEvento(BaseModel):
     capacidade: int
     message: str
 
-class VerEvento(BaseModel):
-    titulo: str
+#class VerEvento(BaseModel):
+    #titulo: str
 
 class AtualizarEventoSchema(BaseModel):
-    titulo: str
-    descricao: str
-    capacidade: int
-    data: datetime
+    titulo: Optional[str] = None
+    descricao: Optional[str] = None
+    capacidade: Optional[int] = None
+    data: Optional[datetime] = None
