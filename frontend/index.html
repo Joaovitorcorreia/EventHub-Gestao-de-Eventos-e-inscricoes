@@ -3,17 +3,36 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>EventHub</title>
+        <meta name="theme-color" content="#18332f">
+        <meta name="description" content="Gerencie eventos e inscrições com o EventHub.">
+        <title>EventHub | Gestão de eventos</title>
         <link rel="stylesheet" href="css/style.css">
     </head>
     <body>
-        <header>
-            <h1>EventHub</h1>
-            <p>Criações, inscricões e gerenciamento de eventos de forma segura</p>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="app-header" id="inicio">
+            <div class="header-inner">
+                <span class="brand-mark" aria-hidden="true">EH</span>
+                <div class="brand-copy">
+                    <h1>EventHub</h1>
+                    <p>Criação, inscrição e gerenciamento de eventos em um só lugar.</p>
+                </div>
+            </div>
         </header>
-        <main>
-            <section id="cadastro">
-                <h2>Gerenciamento de Usuários</h2>
+        <nav class="primary-nav" aria-label="Navegação principal">
+            <div class="nav-inner">
+                <a href="#cadastro">Usuários</a>
+                <a href="#esqueciSenha">Recuperar senha</a>
+                <a href="#evento">Eventos</a>
+                <a href="#inscricoes">Inscrições</a>
+                <a href="#eventosDisponiveis">Explorar eventos</a>
+                <a href="#inscricoesAdmin">Administração</a>
+                <a href="#login">Entrar</a>
+            </div>
+        </nav>
+        <main id="conteudo" class="page-shell">
+            <section id="cadastro" aria-labelledby="usuarios-titulo">
+                <h2 id="usuarios-titulo">Gerenciamento de Usuários</h2>
                 <form id="cadastroForm"><h3>Cadastrar Usuário</h3>
 
                     <label for="nome">Nome:</label>
@@ -32,14 +51,14 @@
                     </select>
 
                     <button type="submit">Cadastrar</button>
+                    <div id="cadastroUsuarioResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="cadastroUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="verificarForm"><h3>Verificar Usuário</h3>
                     <p><span>ATENÇÃO</span>: Para verificar seu cadastro, você precisa estar logado.</p>
                     <button type="submit">Verificar</button>
+                    <div id="verificarUsuarioResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="verificarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="atualizarForm"><h3>Atualizar Usuário</h3>
                     <p><span>ATENÇÃO</span>: Para atualizar seu cadastro, você precisa estar logado.</p>
@@ -59,30 +78,29 @@
                         <option value="Participante">Participante</option>
                     </select>
                     <button type="submit">Atualizar</button>
+                    <div id="atualizarUsuarioResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="atualizarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="deletarForm"><h3>Deletar Usuário</h3>
                     <p><span>ATENÇÃO</span>: Para deletar seu cadastro, você precisa estar logado.</p>
                     <p><span>ATENÇÃO ORGANIZADORES</span>: Se você deletar seu cadastro, <span>TODOS</span> os eventos que você criou serão deletados também.</p>
-                    <label for="email-deletar">Deletar cadastro</label>
                     <button type="submit">Deletar</button>
-
+                    <div id="deletarUsuarioResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="deletarUsuarioResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
             </section>
 
-            <section id="esqueciSenha"><h2>Recuperar Senha</h2>
+            <section id="esqueciSenha" aria-labelledby="recuperar-senha-titulo">
+                <h2 id="recuperar-senha-titulo">Recuperar Senha</h2>
                 <form id="formEsqueciSenha">
-                    <label>E-mail:</label>
+                    <label for="email-recuperacao">E-mail:</label>
                     <input type="email" id="email-recuperacao" required>
                     <button type="submit">Enviar Link</button>
+                    <div id="resultadoEsqueciSenha" role="status" aria-live="polite"></div>
                 </form>
-                <div id="resultadoEsqueciSenha"></div>
             </section>
 
-            <section id="evento">
-                <h2>Gerenciamento de Eventos</h2>
+            <section id="evento" aria-labelledby="eventos-titulo">
+                <h2 id="eventos-titulo">Gerenciamento de Eventos</h2>
                 <form id="criarEventoForm"><h3>Criar Evento</h3>
                     <p><span>ATENÇÃO</span>: Para criar um evento, você precisa estar logado e ser um organizador.</p>
                     <p><span>OBSERVAÇÃO</span>: O email do organizador será preenchido automaticamente com o email do usuário logado.</p>
@@ -103,14 +121,14 @@
                     <input type="number" id="capacidade-evento" name="capacidade-evento" required>
 
                     <button type="submit">Criar Evento</button>
+                    <div id="criarEventoResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="criarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="listarEventosForm"><h3>Verificar Eventos</h3>
                     <p><span>ATENÇÃO</span>: Para verificar os eventos, você precisa estar logado.</p>
                     <button type="submit">Verificar Eventos</button>
+                    <div id="listarEventosResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="listarEventosResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="atualizar-evento"><h3>Atualizar Evento</h3>
                     <p><span>ATENÇÃO</span>: Para atualizar um evento, você precisa estar logado e ser o organizador do evento.</p>
@@ -132,9 +150,8 @@
                     <input type="datetime-local" id="nova-data-evento" name="nova-data-evento">
 
                     <button type="submit">Atualizar Evento</button>
-
+                    <div id="atualizarEventoResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="atualizarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
 
                 <form id="deletar-evento"><h3>Deletar Evento</h3>
                     <p><span>ATENÇÃO</span>: Para deletar um evento, você precisa estar logado e ser o organizador do evento.</p>
@@ -142,27 +159,26 @@
                     <input type="text" id="titulo-evento-deletar" name="titulo-evento-deletar" required>
 
                     <button type="submit">Deletar Evento</button>
+                    <div id="deletarEventoResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="deletarEventoResultado" style="margin-top: 20px; font-weight: bold; color: blue;"></div>
-
             </section>
 
-            <section id="inscricoes">
-                <h2>Gerenciamento de Inscrições</h2>
+            <section id="inscricoes" aria-labelledby="inscricoes-titulo">
+                <h2 id="inscricoes-titulo">Gerenciamento de Inscrições</h2>
                 <form id="inscreverForm"><h3>Inscrever-se em um Evento</h3>
                     <p><span>ATENÇÃO</span>: Para se inscrever em um evento, você precisa estar logado e ser um participante.</p>
                     <label for="titulo-evento-inscricao">Título do Evento:</label>
                     <input type="text" id="titulo-evento-inscricao" name="titulo-evento-inscricao" required>
 
                     <button type="submit">Inscrever-se</button>
+                    <div id="inscreverResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="inscreverResultado" style="margin-top: 20px; font-weight: bold;"></div>
 
                 <form id="listarInscricoesForm"><h3>Verificar Inscrições</h3>
                     <p><span>ATENÇÃO</span>: Para verificar suas inscrições, você precisa estar logado.</p>
                     <button type="submit">Verificar Inscrições</button>
+                    <div id="listarInscricoesResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="listarInscricoesResultado" style="margin-top: 20px; font-weight: bold;"></div>
 
                 <form id="cancelarInscricaoForm"><h3>Cancelar Inscrição</h3>
                     <p><span>ATENÇÃO</span>: Para cancelar sua inscrição, você precisa estar logado.</p>
@@ -170,47 +186,49 @@
                     <input type="text" id="titulo-evento-cancelar" name="titulo-evento-cancelar" required>
 
                     <button type="submit">Cancelar Inscrição</button>
+                    <div id="cancelarInscricaoResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="cancelarInscricaoResultado" style="margin-top: 20px; font-weight: bold;"></div>
             </section>
 
-            <section id="eventosDisponiveis">
-                <h2>Eventos Disponíveis</h2>
-                <form id="listarEventosDisponiveisForm"><h3>Verificar Eventos Disponíveis</h3>
-                    <p><span>ATENÇÃO</span>: Para verificar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
-                    <button type="submit">Verificar Eventos Disponíveis</button>
-                </form>
+            <section id="eventosDisponiveis" aria-labelledby="eventos-disponiveis-titulo">
+                <h2 id="eventos-disponiveis-titulo">Eventos Disponíveis</h2>
+                <div class="form-grid">
+                    <form id="listarEventosDisponiveisForm"><h3>Verificar Eventos Disponíveis</h3>
+                        <p><span>ATENÇÃO</span>: Para verificar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
+                        <button type="submit">Verificar Eventos Disponíveis</button>
+                    </form>
 
-                <form id="filtrarEventosForm"><h3>Filtrar Eventos Disponíveis</h3>
-                    <p><span>ATENÇÃO</span>: Para filtrar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
-                    <label for="filtro-titulo">Filtrar por Título:</label>
-                    <input type="text" id="filtro-titulo" name="filtro-titulo">
+                    <form id="filtrarEventosForm"><h3>Filtrar Eventos Disponíveis</h3>
+                        <p><span>ATENÇÃO</span>: Para filtrar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
+                        <label for="filtro-titulo">Filtrar por Título:</label>
+                        <input type="text" id="filtro-titulo" name="filtro-titulo">
 
-                    <label for="filtro-descricao">Filtrar por Descrição:</label>
-                    <input type="text" id="filtro-descricao" name="filtro-descricao">
+                        <label for="filtro-descricao">Filtrar por Descrição:</label>
+                        <input type="text" id="filtro-descricao" name="filtro-descricao">
 
-                    <label for="filtro-organizador">Filtrar por Email do Organizador:</label>
-                    <input type="email" id="filtro-organizador-email" name="filtro-organizador-email">
+                        <label for="filtro-organizador-email">Filtrar por Email do Organizador:</label>
+                        <input type="email" id="filtro-organizador-email" name="filtro-organizador-email">
 
-                    <label for="filtro-dia">Dia:</label>
-                    <input type="number" id="filtro-dia" name="filtro-dia" min="1" max="31">
+                        <label for="filtro-dia">Dia:</label>
+                        <input type="number" id="filtro-dia" name="filtro-dia" min="1" max="31">
 
-                    <label for="filtro-mes">Mês:</label>
-                    <input type="number" id="filtro-mes" name="filtro-mes" min="1" max="12">
+                        <label for="filtro-mes">Mês:</label>
+                        <input type="number" id="filtro-mes" name="filtro-mes" min="1" max="12">
 
-                    <label for="filtro-ano">Ano:</label>
-                    <input type="number" id="filtro-ano" name="filtro-ano">
+                        <label for="filtro-ano">Ano:</label>
+                        <input type="number" id="filtro-ano" name="filtro-ano">
 
-                    <label for="filtro-capacidade">Filtrar por Capacidade:</label>
-                    <input type="number" id="filtro-capacidade" name="filtro-capacidade">
+                        <label for="filtro-capacidade">Filtrar por Capacidade:</label>
+                        <input type="number" id="filtro-capacidade" name="filtro-capacidade">
 
-                    <button type="submit">Filtrar Eventos Disponíveis</button>
-                </form>
-                <div id="eventosDisponiveisResultado" style="margin-top: 20px; font-weight: bold;"></div>
+                        <button type="submit">Filtrar Eventos Disponíveis</button>
+                    </form>
+                    <div id="eventosDisponiveisResultado" role="status" aria-live="polite"></div>
+                </div>
             </section>
 
-            <section id="inscricoesAdmin">
-                <h2>Gerenciamento de Inscrições (Admin)</h2>
+            <section id="inscricoesAdmin" aria-labelledby="inscricoes-admin-titulo">
+                <h2 id="inscricoes-admin-titulo">Gerenciamento de Inscrições (Admin)</h2>
                 <form id="listarInscricoesAdminForm"><h3>Alterar Inscrições de um Evento</h3>
                     <p><span>ATENÇÃO</span>: Para alterar as inscrições de um evento, você precisa estar logado e ser o organizador do evento.</p>
                     <label for="titulo-evento-inscricao-admin">Título do Evento:</label>
@@ -227,12 +245,12 @@
                     </select>
 
                     <button type="submit">Alterar Status</button>
+                    <div id="listarInscricoesAdminResultado" role="status" aria-live="polite"></div>
                 </form>
-                <div id="listarInscricoesAdminResultado" style="margin-top: 20px; font-weight: bold;"></div>
             </section>
 
-            <section id="login">
-                <h2>Login</h2>
+            <section id="login" aria-labelledby="login-titulo">
+                <h2 id="login-titulo">Login</h2>
                 <form id="loginForm">
                     <label for="loginEmail">Email:</label>
                     <input type="email" id="loginEmail" name="loginEmail" required>
@@ -241,7 +259,7 @@
                     <input type="password" id="loginSenha" name="loginSenha" required>
 
                     <button type="submit">Entrar</button>
-                    <div id="loginResultado" style="margin-top: 20px; font-weight: bold; color: green;"></div>
+                    <div id="loginResultado" role="status" aria-live="polite"></div>
                 </form>
             </section>
         </main>

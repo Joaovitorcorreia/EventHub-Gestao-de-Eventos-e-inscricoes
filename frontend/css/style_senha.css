@@ -1,0 +1,115 @@
+body {
+    display: grid;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: var(--space-5);
+    place-items: center;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+main {
+    width: min(100%, 480px);
+    padding: clamp(24px, 6vw, 40px);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: 0 16px 40px rgb(26 52 46 / 8%);
+}
+
+h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4vw, 1.65rem);
+    letter-spacing: -0.03em;
+}
+
+p {
+    margin: var(--space-2) 0 var(--space-5);
+    color: var(--color-muted);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+label {
+    margin-top: 4px;
+    color: #354744;
+    font-size: 0.88rem;
+    font-weight: 620;
+}
+
+input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: var(--border-control);
+    border-radius: var(--radius-control);
+    outline: none;
+    background: #fff;
+    color: var(--color-ink);
+    font: inherit;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input:focus {
+    border-color: #3a9279;
+    box-shadow: 0 0 0 3px rgb(58 146 121 / 15%);
+}
+
+button {
+    min-height: 46px;
+    margin-top: var(--space-3);
+    padding: 10px 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+button:hover {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+}
+
+button:focus-visible {
+    outline: 3px solid #81cdb0;
+    outline-offset: 3px;
+}
+
+#resultadoReset:not(:empty) {
+    margin-top: var(--space-3);
+    padding: 12px 13px;
+    overflow-wrap: anywhere;
+    border: 1px solid #dce8e3;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 0.9rem;
+}
+
+#resultadoReset:empty {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms;
+    }
+}

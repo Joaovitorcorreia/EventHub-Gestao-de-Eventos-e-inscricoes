@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { showFeedback } from "./feedback.js";
 
 document.addEventListener('DOMContentLoaded', () => {
     const formEsqueciSenha = document.getElementById('formEsqueciSenha');
@@ -8,13 +9,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const email = document.getElementById('email-recuperacao').value;
             const divRes = document.getElementById('resultadoEsqueciSenha');
 
+            showFeedback(divRes, 'Solicitando recuperação', 'Aguarde enquanto processamos sua solicitação.', 'loading');
             try {
-                const data = await api.esqueciSenha(email);
-                divRes.textContent = data.message;
-                divRes.style.color = "green";
-            } catch (error) {
-                divRes.textContent = `Erro: ${error.message || "Erro ao processar solicitação."}`;
-                divRes.style.color = "red";
+                await api.esqueciSenha(email);
+                showFeedback(divRes, 'Solicitação recebida', 'Se o e-mail estiver cadastrado, enviaremos as instruções de recuperação.');
+            } catch {
+                console.error('Falha ao solicitar recuperação de senha.');
+                showFeedback(divRes, 'Não foi possível solicitar a recuperação', 'Tente novamente mais tarde.', 'error');
             }
         });
     };

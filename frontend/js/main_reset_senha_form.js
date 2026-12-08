@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { showFeedback } from "./feedback.js";
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Pega o formulário pelo ID que está no seu HTML
@@ -14,8 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Validação básica
             if (novaSenha !== confirmarSenha) {
-                divResultado.textContent = "As senhas não coincidem.";
-                divResultado.style.color = "red";
+                showFeedback(divResultado, 'Senhas diferentes', 'Confira os campos e informe a mesma senha.', 'error');
                 return;
             }
 
@@ -25,20 +25,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const token = urlParams.get('token');
 
             if (!email || !token) {
-                divResultado.textContent = "Link inválido ou expirado.";
-                divResultado.style.color = "red";
+                showFeedback(divResultado, 'Link indisponível', 'Solicite um novo link de redefinição de senha.', 'error');
                 return;
             }
 
-            divResultado.textContent = "Alterando senha...";
-            divResultado.style.color = "blue";
+            showFeedback(divResultado, 'Atualizando senha', 'Aguarde enquanto protegemos sua conta.', 'loading');
 
             try {
-                // 3. Chama a função no api.js
-                const resposta = await api.resetarSenha(email, token, novaSenha);
+                await api.resetarSenha(email, token, novaSenha);
                 
-                divResultado.textContent = resposta.message;
-                divResultado.style.color = "green";
+                showFeedback(divResultado, 'Senha alterada', 'Sua senha foi atualizada. Você será redirecionado para entrar novamente.');
                 formResetarSenha.reset();
 
                 // Opcional: Redirecionar para o login após 3 segundos
@@ -46,9 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.href = '/index.html';
                 }, 3000);
 
-            } catch (error) {
-                divResultado.textContent = `Erro: ${error.message}`;
-                divResultado.style.color = "red";
+            } catch {
+                console.error('Falha ao redefinir senha.');
+                showFeedback(divResultado, 'Não foi possível alterar a senha', 'O link pode ter expirado. Solicite uma nova redefinição.', 'error');
             }
         });
     }

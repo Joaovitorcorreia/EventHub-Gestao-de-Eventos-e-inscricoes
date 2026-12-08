@@ -1,4 +1,11 @@
 import { api } from './api.js';
+import {
+    appendFeedbackList,
+    createFeedbackLine,
+    createFeedbackTitle,
+    formatFeedbackDate,
+    showFeedback
+} from './feedback.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const formInscricao = document.getElementById('inscreverForm');
@@ -6,42 +13,35 @@ document.addEventListener('DOMContentLoaded', () => {
         formInscricao.addEventListener('submit', async (event) => {
             event.preventDefault();
 
+            const resultadoInscricao = document.getElementById('inscreverResultado');
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para se inscrever em um evento.");
+                showFeedback(resultadoInscricao, 'Acesso necessário', 'Entre na sua conta para se inscrever em um evento.', 'error');
                 window.location.hash = 'login';
                 return;
             }
 
             const tituloEvento = document.getElementById('titulo-evento-inscricao').value;
-            const resultadoInscricao = document.getElementById('inscreverResultado');
+            showFeedback(resultadoInscricao, 'Enviando inscrição', 'Aguarde enquanto confirmamos sua solicitação.', 'loading');
 
             try {
                 const resposta = await api.inscreverEvento(tituloEvento);
-                if (resultadoInscricao) {
-                    const statusFinal = resposta.status; 
-                    resultadoInscricao.textContent = `Sucesso!\nStatus: ${statusFinal}\nMensagem: ${resposta.message}`;
-        
-                    if (statusFinal === "CONFIRMADA") {
-                        resultadoInscricao.style.color = "green";
-                    } else {
-                        resultadoInscricao.style.color = "orange"; // Cor para fila de espera
-                    }
+                const status = String(resposta?.status || '').toLocaleUpperCase('pt-BR');
+                if (!['CONFIRMADA', 'PENDENTE'].includes(status)) {
+                    throw new TypeError('Status de inscrição inválido.');
                 }
-    
+                const confirmada = status === 'CONFIRMADA';
+                showFeedback(
+                    resultadoInscricao,
+                    confirmada ? 'Inscrição confirmada' : 'Inscrição em lista de espera',
+                    confirmada ? 'Sua vaga no evento está confirmada.' : 'Sua solicitação foi registrada e aguarda disponibilidade de vaga.',
+                    confirmada ? 'success' : 'warning'
+                );
                 formInscricao.reset(); // Limpa o formulário após o sucesso
 
-            } catch (error) {
-                console.error('Erro ao inscrever no evento:', error);
-    
-                if (resultadoInscricao) {
-                    let msgErro = error.message;
-                    if (typeof msgErro === 'object') {
-                        msgErro = "Erro ao processar a inscrição. Verifique o console.";
-                    }
-                    resultadoInscricao.textContent = msgErro;
-                    resultadoInscricao.style.color = "red";
-                }
+            } catch {
+                console.error('Falha ao inscrever participante em evento.');
+                showFeedback(resultadoInscricao, 'Não foi possível concluir a inscrição', 'Confira o evento e tente novamente.', 'error');
             }
         });
     }
@@ -50,36 +50,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formListarInscricoes) {
         formListarInscricoes.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const resultadoInscricoes = document.getElementById('listarInscricoesResultado');
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para verificar suas inscrições.");
+                showFeedback(resultadoInscricoes, 'Acesso necessário', 'Entre na sua conta para consultar suas inscrições.', 'error');
                 window.location.hash = 'login';
                 return;
             }
 
-            const resultadoInscricoes = document.getElementById('listarInscricoesResultado');
-            if (resultadoInscricoes) {
-                resultadoInscricoes.textContent = "Verificando inscrições...";
-                resultadoInscricoes.style.color = "black";
-            }
+            showFeedback(resultadoInscricoes, 'Consultando inscrições', 'Aguarde enquanto carregamos suas inscrições.', 'loading');
 
             try {
                 const resposta = await api.verificarInscricao();
-                if (resposta && resposta.length > 0) {
-                    let textoResultado = "";
-                    resposta.forEach(inscricao => {
-                        const dataFormatada = new Date(inscricao.data_inscricao).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-
-                        textoResultado += `<strong>Evento:</strong> ${inscricao.evento_titulo}<br>`;
-                        textoResultado += `<strong>Status:</strong> ${inscricao.status}<br>`;
-                        textoResultado += `<strong>Data:</strong> ${dataFormatada}<br><br><hr>`;
-                    });
-                    resultadoInscricoes.innerHTML = textoResultado;
+                if (!Array.isArray(resposta)) throw new TypeError('Formato de inscrições inválido.');
+                if (resposta.length === 0) {
+                    showFeedback(resultadoInscricoes, 'Nenhuma inscrição encontrada', 'Suas inscrições aparecerão aqui quando você participar de um evento.');
+                    return;
                 }
-                
-            } catch (error) {
-                console.error('Erro ao verificar inscrições:', error);
-                alert('Erro ao verificar inscrições.');
+
+                const quantidade = resposta.length === 1 ? '1 inscrição encontrada.' : `${resposta.length} inscrições encontradas.`;
+                showFeedback(resultadoInscricoes, 'Suas inscrições', quantidade);
+                appendFeedbackList(resultadoInscricoes, resposta, (item, inscricao) => {
+                    item.append(createFeedbackTitle(inscricao.evento_titulo));
+                    item.append(createFeedbackLine('Status', inscricao.status));
+                    item.append(createFeedbackLine('Data', formatFeedbackDate(inscricao.data_inscricao)));
+                });
+            } catch {
+                console.error('Falha ao consultar inscrições do usuário.');
+                showFeedback(resultadoInscricoes, 'Não foi possível consultar as inscrições', 'Tente novamente mais tarde.', 'error');
             }
         });
     }
@@ -88,27 +86,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formCancelarInscricao) {
         formCancelarInscricao.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const resultadoCancelarInscricao = document.getElementById('cancelarInscricaoResultado');
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para cancelar sua inscrição.");
+                showFeedback(resultadoCancelarInscricao, 'Acesso necessário', 'Entre na sua conta para cancelar uma inscrição.', 'error');
                 window.location.hash = 'login';
                 return;
             }
 
             const titulo = document.getElementById('titulo-evento-cancelar').value;
-            const resultadoCancelarInscricao = document.getElementById('cancelarInscricaoResultado');
+            showFeedback(resultadoCancelarInscricao, 'Cancelando inscrição', 'Aguarde enquanto processamos sua solicitação.', 'loading');
 
             try {
-                const resposta = await api.cancelarInscricao(titulo);
-                if (resposta) {
-                    if (resultadoCancelarInscricao) {
-                        resultadoCancelarInscricao.textContent = "Inscrição cancelada com sucesso!";
-                        resultadoCancelarInscricao.style.color = "green";
-                    }
-                }
-            } catch (error) {
-                console.error('Erro ao cancelar inscrição:', error);
-                alert('Erro ao cancelar inscrição.');
+                await api.cancelarInscricao(titulo);
+                showFeedback(resultadoCancelarInscricao, 'Inscrição cancelada', 'Sua inscrição foi cancelada com sucesso.');
+            } catch {
+                console.error('Falha ao cancelar inscrição.');
+                showFeedback(resultadoCancelarInscricao, 'Não foi possível cancelar a inscrição', 'Confira o evento e tente novamente.', 'error');
             }
         });
     }
@@ -121,31 +115,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formListarEventosDisponiveis) {
         formListarEventosDisponiveis.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const resultadoEventosDisponiveis = document.getElementById('eventosDisponiveisResultado');
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para verificar eventos disponíveis.");
+                showFeedback(resultadoEventosDisponiveis, 'Acesso necessário', 'Entre na sua conta para explorar eventos disponíveis.', 'error');
                 window.location.hash = 'login';
                 return;
             }
 
+            showFeedback(resultadoEventosDisponiveis, 'Carregando eventos', 'Aguarde enquanto buscamos eventos disponíveis.', 'loading');
             try {
                 const eventos = await api.listarEventosDisponiveis();
-                const resultadoEventosDisponiveis = document.getElementById('eventosDisponiveisResultado');
-
-                if (resultadoEventosDisponiveis) {
-                    let textoResultado = '<ul>';
-                    eventos.forEach(evento => {
-
-                        const dataFormatada = new Date(evento.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-                        textoResultado += `<li>Título: <strong>${evento.titulo}</strong> - Descrição: ${evento.descricao} - Organizador: ${evento.organizador_email}
-                        - Data: ${dataFormatada} - Capacidade: ${evento.capacidade}</li>`;
-                    });
-                    textoResultado += '</ul>';
-                    resultadoEventosDisponiveis.innerHTML = textoResultado;
+                if (!Array.isArray(eventos)) throw new TypeError('Formato de eventos inválido.');
+                if (eventos.length === 0) {
+                    showFeedback(resultadoEventosDisponiveis, 'Nenhum evento disponível', 'Novos eventos aparecerão aqui quando estiverem abertos para inscrição.');
+                    return;
                 }
-            } catch (error) {
-                console.error('Erro ao listar eventos disponíveis:', error);
-                alert('Erro ao listar eventos disponíveis.');
+
+                const quantidade = eventos.length === 1 ? '1 evento disponível.' : `${eventos.length} eventos disponíveis.`;
+                showFeedback(resultadoEventosDisponiveis, 'Eventos disponíveis', quantidade);
+                appendFeedbackList(resultadoEventosDisponiveis, eventos, (item, evento) => {
+                    item.append(createFeedbackTitle(evento.titulo));
+                    item.append(createFeedbackLine('Descrição', evento.descricao));
+                    item.append(createFeedbackLine('Data', formatFeedbackDate(evento.data)));
+                    item.append(createFeedbackLine('Capacidade', evento.capacidade));
+                });
+            } catch {
+                console.error('Falha ao consultar eventos disponíveis.');
+                showFeedback(resultadoEventosDisponiveis, 'Não foi possível carregar os eventos', 'Tente novamente mais tarde.', 'error');
             }
         });
     }
@@ -154,9 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formFiltrarEventosDisponiveis) {
         formFiltrarEventosDisponiveis.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const resultadoEventosDisponiveis = document.getElementById('eventosDisponiveisResultado');
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para filtrar eventos disponíveis.");
+                showFeedback(resultadoEventosDisponiveis, 'Acesso necessário', 'Entre na sua conta para filtrar eventos.', 'error');
                 window.location.hash = 'login';
                 return;
             }
@@ -171,27 +169,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 capacidade: document.getElementById('filtro-capacidade').value
             };
 
+            showFeedback(resultadoEventosDisponiveis, 'Filtrando eventos', 'Aguarde enquanto aplicamos os filtros.', 'loading');
             try {
                 const eventos = await api.filtrarEventosDisponiveis(filtro);
-                const resultadoEventosDisponiveis = document.getElementById('eventosDisponiveisResultado');
-
-                if (resultadoEventosDisponiveis) {
-                    if (eventos.length === 0) {
-                        resultadoEventosDisponiveis.textContent = "Nenhum evento encontrado com os filtros aplicados.";
-                        return;
-                    }
-                    let textoResultado = '<ul>';
-                    eventos.forEach(evento => {
-                        const dataFormatada = new Date(evento.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-                        textoResultado += `<li>Título: <strong>${evento.titulo}</strong> - Descrição: ${evento.descricao} - Organizador: ${evento.organizador_email}
-                        - Data: ${dataFormatada} - Capacidade: ${evento.capacidade}</li>`;
-                    });
-                    textoResultado += '</ul>';
-                    resultadoEventosDisponiveis.innerHTML = textoResultado;
+                if (!Array.isArray(eventos)) throw new TypeError('Formato de eventos inválido.');
+                if (eventos.length === 0) {
+                    showFeedback(resultadoEventosDisponiveis, 'Nenhum evento encontrado', 'Ajuste os filtros e tente novamente.');
+                    return;
                 }
-            } catch (error) {
-                console.error('Erro ao filtrar eventos disponíveis:', error);
-                alert('Erro ao filtrar eventos disponíveis.');
+
+                const quantidade = eventos.length === 1 ? '1 evento encontrado.' : `${eventos.length} eventos encontrados.`;
+                showFeedback(resultadoEventosDisponiveis, 'Resultados da busca', quantidade);
+                appendFeedbackList(resultadoEventosDisponiveis, eventos, (item, evento) => {
+                    item.append(createFeedbackTitle(evento.titulo));
+                    item.append(createFeedbackLine('Descrição', evento.descricao));
+                    item.append(createFeedbackLine('Data', formatFeedbackDate(evento.data)));
+                    item.append(createFeedbackLine('Capacidade', evento.capacidade));
+                });
+            } catch {
+                console.error('Falha ao filtrar eventos disponíveis.');
+                showFeedback(resultadoEventosDisponiveis, 'Não foi possível filtrar os eventos', 'Confira os filtros e tente novamente.', 'error');
             }
         });
     }
@@ -204,10 +201,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formMudarStatusInscricao) {
         formMudarStatusInscricao.addEventListener('submit', async (event) => {
             event.preventDefault();
+            const divResultado = document.getElementById('listarInscricoesAdminResultado');
         
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado como administrador/organizador.");
+                showFeedback(divResultado, 'Acesso necessário', 'Entre com uma conta autorizada para alterar inscrições.', 'error');
                 return;
             }
 
@@ -215,30 +213,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const emailParticipante = document.getElementById('email-participante-inscricao-admin').value.trim();
         const novoStatus = document.getElementById('novo-status-participante').value; 
 
-        const divResultado = document.getElementById('listarInscricoesAdminResultado');
-        if (divResultado) divResultado.textContent = "Alterando status...";
+        const mensagensStatus = {
+            Pendente: 'A inscrição aguarda confirmação.',
+            Confirmada: 'A vaga do participante foi confirmada.',
+            Cancelada: 'A inscrição do participante foi cancelada.'
+        };
+        if (!mensagensStatus[novoStatus]) {
+            showFeedback(divResultado, 'Status inválido', 'Selecione um status válido e tente novamente.', 'error');
+            return;
+        }
+
+        showFeedback(divResultado, 'Atualizando inscrição', 'Aguarde enquanto aplicamos a alteração.', 'loading');
 
         try {
-            // 2. Chama a API
-            const resposta = await api.mudarStatusInscricao(tituloEvento, emailParticipante, novoStatus);
+            await api.mudarStatusInscricao(tituloEvento, emailParticipante, novoStatus);
             
-            if (divResultado) {
-                divResultado.textContent = `Sucesso! Novo status: ${resposta.status}. Mensagem: ${resposta.message}`;
-                divResultado.style.color = "green";
-            }
+            showFeedback(divResultado, 'Inscrição atualizada', mensagensStatus[novoStatus]);
             formMudarStatusInscricao.reset();
 
-        } catch (error) {
-            console.error('Erro ao mudar status:', error);
-            if (divResultado) {
-                let msgErro = error.message;
-                // Se o erro vier do Python como objeto (ex: erro 422)
-                if (typeof msgErro === 'object') {
-                    msgErro = "Erro ao processar. Verifique os dados informados.";
-                }
-                divResultado.textContent = `Erro: ${msgErro}`;
-                divResultado.style.color = "red";
-            }
+        } catch {
+            console.error('Falha ao alterar status da inscrição.');
+            showFeedback(divResultado, 'Não foi possível alterar a inscrição', 'Confira os dados e tente novamente.', 'error');
         }
         });
     }

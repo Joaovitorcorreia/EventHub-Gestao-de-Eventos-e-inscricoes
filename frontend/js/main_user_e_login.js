@@ -1,6 +1,7 @@
 
 import { auth } from './auth.js';
 import { api } from './api.js';
+import { showFeedback } from './feedback.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -16,10 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const emailDigitado = document.getElementById('loginEmail').value;
             const senhaDigitada = document.getElementById('loginSenha').value;
             
-            if (loginResultado) {
-                loginResultado.textContent = "Fazendo login...";
-                loginResultado.style.color = "blue";
-            }
+            showFeedback(loginResultado, 'Validando acesso', 'Aguarde enquanto verificamos seus dados.', 'loading');
             
             try {
                 await auth.login(emailDigitado, senhaDigitada);
@@ -28,15 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (inputEmailOrganizador) {
                     inputEmailOrganizador.value = emailDigitado;
                 }
-                if (loginResultado) {
-                    loginResultado.textContent = "Login realizado com sucesso! Token salvo.";
-                    loginResultado.style.color = "green";
-                }
-            } catch (erro) {
-                if (loginResultado) {
-                    loginResultado.textContent = `Erro no login: ${erro.message}`;
-                    loginResultado.style.color = "red";
-                }
+                showFeedback(loginResultado, 'Acesso autorizado', 'Você entrou com sucesso.');
+            } catch {
+                console.error('Falha ao autenticar o usuário.');
+                showFeedback(loginResultado, 'Não foi possível entrar', 'Confira seus dados de acesso e tente novamente.', 'error');
             }
         });
     }
@@ -51,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formCadastro.addEventListener('submit', async (event) => {
             event.preventDefault(); // Impede a página de recarregar
             
-            if (resultadoCadastro) resultadoCadastro.textContent = "Cadastrando usuário...";
+            showFeedback(resultadoCadastro, 'Cadastrando usuário', 'Aguarde enquanto seu cadastro é processado.', 'loading');
             
             const dadosUsuario = {
                 nome: document.getElementById('nome')?.value || "Sem Nome",
@@ -61,16 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             try {
-                const resposta = await api.cadastrarUsuario(dadosUsuario);
-                
-                if (resultadoCadastro) {
-                    resultadoCadastro.textContent = `Sucesso!\nResposta da API:\n${JSON.stringify(resposta, null, 2)}`;
-                }
+                await api.cadastrarUsuario(dadosUsuario);
+                showFeedback(resultadoCadastro, 'Cadastro concluído', 'Seu usuário foi cadastrado com sucesso.');
                 formCadastro.reset();
-            } catch (erro) {
-                if (resultadoCadastro) {
-                    resultadoCadastro.textContent = `Erro ao cadastrar: ${erro.message}`;
-                }
+            } catch {
+                console.error('Falha ao cadastrar usuário.');
+                showFeedback(resultadoCadastro, 'Não foi possível cadastrar', 'Confira os dados e tente novamente.', 'error');
             }
         });
     }
@@ -83,18 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
         formVerificar.addEventListener('submit', async (event) => {
             event.preventDefault();
             
-            if (resultadoVerificar) resultadoVerificar.textContent = "Verificando usuário...";
+            showFeedback(resultadoVerificar, 'Verificando cadastro', 'Aguarde enquanto consultamos seu cadastro.', 'loading');
             
             try {
-                const dadosUsuario = await api.verificarUsuario();
-                
-                if (resultadoVerificar) {
-                    resultadoVerificar.textContent = `Usuário Encontrado!\nNome: ${dadosUsuario.nome}\nEmail: ${dadosUsuario.email}\nTipo: ${dadosUsuario.tipo_de_usuario}`;
-                }
-            } catch (erro) {
-                if (resultadoVerificar) {
-                    resultadoVerificar.textContent = `Erro ao verificar: ${erro.message}`;
-                }
+                await api.verificarUsuario();
+                showFeedback(resultadoVerificar, 'Cadastro verificado', 'Seu cadastro está ativo.');
+            } catch {
+                console.error('Falha ao verificar cadastro do usuário.');
+                showFeedback(resultadoVerificar, 'Não foi possível verificar', 'Entre novamente e tente consultar seu cadastro.', 'error');
             }
         });
     }
@@ -121,34 +106,29 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (valorEmail !== '') {
             if (!valorEmail.includes('@')) {
-                alert("Por favor, insira um email válido.");
+                showFeedback(resultadoAtualizar, 'E-mail inválido', 'Informe um endereço de e-mail válido.', 'error');
                 return;
             }
             if (valorEmail === emailLogado) {
-                alert("O novo e-mail não pode ser igual ao e-mail atual.");
+                showFeedback(resultadoAtualizar, 'E-mail sem alterações', 'Informe um endereço diferente do e-mail atual.', 'warning');
                 return;
             }
             
             if (valorEmail !== emailLogado) {
                 try {
-                    if (resultadoAtualizar) resultadoAtualizar.textContent = "Verificando e-mail...";
+                    showFeedback(resultadoAtualizar, 'Verificando e-mail', 'Aguarde enquanto conferimos a disponibilidade.', 'loading');
                     
                     const respostaVerificacao = await api.verificarUsuario(valorEmail);
                     
                     if (respostaVerificacao && respostaVerificacao.email === valorEmail) {
-                        if (resultadoAtualizar) {
-                            resultadoAtualizar.textContent = "Erro: Este e-mail já está em uso por outro usuário.";
-                            resultadoAtualizar.style.color = "red";
-                        } else {
-                            alert("Este e-mail já está em uso.");
-                        }
+                        showFeedback(resultadoAtualizar, 'E-mail indisponível', 'Esse endereço já está associado a outra conta.', 'error');
                         return;
                     }
 
                     novosDados.novo_email = valorEmail;
-                } catch (erro) {
-                    console.error("Erro ao verificar e-mail:", erro);
-                    if (resultadoAtualizar) resultadoAtualizar.textContent = "Erro ao checar e-mail no servidor.";
+                } catch {
+                    console.error('Falha ao verificar disponibilidade do e-mail.');
+                    showFeedback(resultadoAtualizar, 'Não foi possível verificar o e-mail', 'Tente novamente antes de salvar as alterações.', 'error');
                     return;
                 }
             }
@@ -156,32 +136,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (valorNome !== '') { novosDados.novo_nome = valorNome; }
             if (valorSenha !== '') { novosDados.nova_senha = valorSenha; }
             if (valorSenha !== '' && valorSenha.length < 6) {
-                alert("A senha deve ter pelo menos 6 caracteres.");
+                showFeedback(resultadoAtualizar, 'Senha muito curta', 'A nova senha precisa ter pelo menos 6 caracteres.', 'error');
                 return;
             }
 
             if (valorTipoUsuario !== '') { novosDados.novo_tipo_de_usuario = valorTipoUsuario; }
 
-            if (resultadoAtualizar) { resultadoAtualizar.textContent = "Atualizando usuário..."; }
-            
             if (Object.keys(novosDados).length === 0) {
-                if (resultadoAtualizar) {
-                    resultadoAtualizar.textContent = "Nenhum dado para atualizar.";
-                }
+                showFeedback(resultadoAtualizar, 'Nenhuma alteração', 'Preencha ao menos um campo para atualizar seu perfil.', 'warning');
                 return;
             }
 
-            try {
-                const resposta = await api.atualizarUsuario(valorEmail, novosDados);
+            showFeedback(resultadoAtualizar, 'Atualizando perfil', 'Aguarde enquanto salvamos as alterações.', 'loading');
 
-                if (resultadoAtualizar) {
-                    resultadoAtualizar.textContent = `Usuário Atualizado!\nResposta da API:\n${JSON.stringify(resposta, null, 2)}`;
-                }
+            try {
+                await api.atualizarUsuario(valorEmail, novosDados);
+                showFeedback(resultadoAtualizar, 'Perfil atualizado', 'Suas alterações foram salvas com sucesso.');
                 formAtualizar.reset();
-            } catch (erro) {
-                if (resultadoAtualizar) {
-                    resultadoAtualizar.textContent = `Erro ao atualizar: ${erro.message}`;
-                }
+            } catch {
+                console.error('Falha ao atualizar perfil do usuário.');
+                showFeedback(resultadoAtualizar, 'Não foi possível atualizar', 'Confira os dados e tente novamente.', 'error');
             }
         });
     }
@@ -194,15 +168,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formDeletar) {
         formDeletar.addEventListener('submit', async (event) => {
             event.preventDefault();
+            showFeedback(resultadoDeletar, 'Excluindo conta', 'Aguarde enquanto processamos sua solicitação.', 'loading');
             try {
-                const resposta = await api.deletarUsuario();
-                if (resultadoDeletar) {
-                    resultadoDeletar.textContent = `Usuário Deletado!\nResposta da API:\n${JSON.stringify(resposta, null, 2)}`;
-                }
-            } catch (erro) {
-                if (resultadoDeletar) {
-                    resultadoDeletar.textContent = `Erro ao deletar: ${erro.message}`;
-                }
+                await api.deletarUsuario();
+                showFeedback(resultadoDeletar, 'Conta excluída', 'Seu cadastro foi removido com sucesso.');
+            } catch {
+                console.error('Falha ao excluir a conta do usuário.');
+                showFeedback(resultadoDeletar, 'Não foi possível excluir a conta', 'Tente novamente mais tarde.', 'error');
             }
         });
     }

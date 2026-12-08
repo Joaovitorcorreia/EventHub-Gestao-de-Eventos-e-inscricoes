@@ -1,4 +1,11 @@
 import { api } from './api.js';
+import {
+    appendFeedbackList,
+    createFeedbackLine,
+    createFeedbackTitle,
+    formatFeedbackDate,
+    showFeedback
+} from './feedback.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -16,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para cadastrar um evento.");
+                showFeedback(resultadoCadastroEvento, 'Acesso necessário', 'Entre na sua conta para cadastrar um evento.', 'error');
                 window.location.hash = 'login';
                 return;
             }
@@ -36,18 +43,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 capacidade: document.getElementById('capacidade-evento').value
             };
 
+            showFeedback(resultadoCadastroEvento, 'Criando evento', 'Aguarde enquanto salvamos os dados.', 'loading');
+
             try {
                 await api.cadastrarEvento(dadosEvento);
-                if (resultadoCadastroEvento) {
-                    resultadoCadastroEvento.textContent = "Evento cadastrado com sucesso!";
-                    resultadoCadastroEvento.style.color = "green";
-                }
-            } catch (error) {
-                console.error('Erro ao cadastrar evento:', error);
-                if (resultadoCadastroEvento) {
-                    resultadoCadastroEvento.textContent = "Erro ao cadastrar evento.";
-                    resultadoCadastroEvento.style.color = "red";
-                }
+                showFeedback(resultadoCadastroEvento, 'Evento criado', 'Seu evento foi cadastrado com sucesso.');
+            } catch {
+                console.error('Falha ao cadastrar evento.');
+                showFeedback(resultadoCadastroEvento, 'Não foi possível criar o evento', 'Confira os dados e tente novamente.', 'error');
             }
         });
     }
@@ -59,48 +62,32 @@ document.addEventListener('DOMContentLoaded', () => {
             event.preventDefault();
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para listar os eventos.");
+                showFeedback(resultadoListarEventos, 'Acesso necessário', 'Entre na sua conta para consultar seus eventos.', 'error');
                 window.location.hash = 'login';
                 return;
             }
 
+            showFeedback(resultadoListarEventos, 'Consultando eventos', 'Aguarde enquanto carregamos seus eventos.', 'loading');
             try {
                 const eventos = await api.verificarEvento();
 
-                if (resultadoListarEventos) {
-                    resultadoListarEventos.innerHTML = '';
-
-                    if (eventos.length === 0) {
-                        resultadoListarEventos.textContent = "Você ainda não criou nenhum evento.";
-                        resultadoListarEventos.style.color = "black";
-                        return;
-                    }
-
-                    let html = '<ul>';
-                    eventos.forEach(evento => {
-                        const dataFormatada = new Date(evento.data).toLocaleString('pt-BR', {
-                            dateStyle: 'short',
-                            timeStyle: 'short'
-                        });
-
-                        html += `<li>
-                            <strong>Título:</strong> ${evento.titulo}<br>
-                            <strong>Descrição:</strong> ${evento.descricao}<br>
-                            <strong>Data:</strong> ${dataFormatada}<br>
-                            <strong>Capacidade:</strong> ${evento.capacidade}<br>
-                            <hr>
-                        </li>`;
-                    });
-                    html += '</ul>';
-
-                    resultadoListarEventos.innerHTML = html;
-                    resultadoListarEventos.style.color = "black";
+                if (!Array.isArray(eventos)) throw new TypeError('Formato de eventos inválido.');
+                if (eventos.length === 0) {
+                    showFeedback(resultadoListarEventos, 'Nenhum evento cadastrado', 'Seus eventos serão exibidos aqui quando forem criados.');
+                    return;
                 }
-            } catch (erro) {
-                if (resultadoListarEventos) {
-                    resultadoListarEventos.textContent = `Erro ao verificar: ${erro.message}`;
-                    resultadoListarEventos.style.color = "red";
-                }
+
+                const quantidade = eventos.length === 1 ? '1 evento encontrado.' : `${eventos.length} eventos encontrados.`;
+                showFeedback(resultadoListarEventos, 'Seus eventos', quantidade);
+                appendFeedbackList(resultadoListarEventos, eventos, (item, evento) => {
+                    item.append(createFeedbackTitle(evento.titulo));
+                    item.append(createFeedbackLine('Descrição', evento.descricao));
+                    item.append(createFeedbackLine('Data', formatFeedbackDate(evento.data)));
+                    item.append(createFeedbackLine('Capacidade', evento.capacidade));
+                });
+            } catch {
+                console.error('Falha ao consultar eventos cadastrados.');
+                showFeedback(resultadoListarEventos, 'Não foi possível consultar os eventos', 'Tente novamente mais tarde.', 'error');
             }
         });
     }
@@ -113,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const token = localStorage.getItem('token');
         if (!token) {
-            alert("Você precisa estar logado para atualizar o evento.");
+            showFeedback(resultadoAtualizarEvento, 'Acesso necessário', 'Entre na sua conta para atualizar um evento.', 'error');
             window.location.hash = 'login';
             return;
         }
@@ -122,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tituloAntigo = document.getElementById('titulo-antigo-evento').value;
         
         if (!tituloAntigo) {
-            alert("Você precisa digitar o título do evento que deseja atualizar.");
+            showFeedback(resultadoAtualizarEvento, 'Informe o evento', 'Digite o título atual do evento que deseja alterar.', 'warning');
             return;
         }
 
@@ -144,27 +131,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Se nenhum campo foi preenchido, avisa o usuário
         if (Object.keys(dadosAtualizados).length === 0) {
-            alert("Preencha pelo menos um campo para atualizar.");
+            showFeedback(resultadoAtualizarEvento, 'Nenhuma alteração', 'Preencha ao menos um campo para atualizar o evento.', 'warning');
             return;
         }
 
-        if (resultadoAtualizarEvento) resultadoAtualizarEvento.textContent = "Atualizando evento...";
+        showFeedback(resultadoAtualizarEvento, 'Atualizando evento', 'Aguarde enquanto salvamos as alterações.', 'loading');
 
         try {
-            // AQUI: Passa o título antigo e os dados novos
-            const resposta = await api.atualizarEvento(tituloAntigo, dadosAtualizados);
+            await api.atualizarEvento(tituloAntigo, dadosAtualizados);
             
-            if (resultadoAtualizarEvento) {
-                resultadoAtualizarEvento.textContent = `Evento Atualizado com Sucesso!\n${JSON.stringify(resposta, null, 2)}`;
-                resultadoAtualizarEvento.style.color = "green";
-            }
+            showFeedback(resultadoAtualizarEvento, 'Evento atualizado', 'As alterações foram salvas com sucesso.');
             formAtualizarEvento.reset();
 
-        } catch (erro) {
-            if (resultadoAtualizarEvento) {
-                resultadoAtualizarEvento.textContent = `Erro ao atualizar: ${erro.message}`;
-                resultadoAtualizarEvento.style.color = "red";
-            }
+        } catch {
+            console.error('Falha ao atualizar evento.');
+            showFeedback(resultadoAtualizarEvento, 'Não foi possível atualizar o evento', 'Confira os dados e tente novamente.', 'error');
         }
     });
 }
@@ -176,7 +157,7 @@ const resultadoDeletarEvento = document.getElementById('deletarEventoResultado')
 
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Você precisa estar logado para deletar o evento.");
+                showFeedback(resultadoDeletarEvento, 'Acesso necessário', 'Entre na sua conta para excluir um evento.', 'error');
                 window.location.hash = 'login';
                 return;
             }
@@ -184,26 +165,21 @@ const resultadoDeletarEvento = document.getElementById('deletarEventoResultado')
             const titulo = document.getElementById('titulo-evento-deletar').value;
 
             if (!titulo) {
-                alert("Você precisa digitar o título do evento que deseja deletar.");
+                showFeedback(resultadoDeletarEvento, 'Informe o evento', 'Digite o título do evento que deseja excluir.', 'warning');
                 return;
             }
 
-            if (resultadoDeletarEvento) resultadoDeletarEvento.textContent = "Deletando evento...";
+            showFeedback(resultadoDeletarEvento, 'Excluindo evento', 'Aguarde enquanto processamos a solicitação.', 'loading');
 
             try {
-                const resposta = await api.deletarEvento(titulo);
+                await api.deletarEvento(titulo);
 
-                if (resultadoDeletarEvento) {
-                    resultadoDeletarEvento.textContent = `Evento Deletado com Sucesso!\n${JSON.stringify(resposta, null, 2)}`;
-                    resultadoDeletarEvento.style.color = "green";
-                }
+                showFeedback(resultadoDeletarEvento, 'Evento excluído', 'O evento foi removido com sucesso.');
                 formDeletarEvento.reset();
 
-            } catch (erro) {
-                if (resultadoDeletarEvento) {
-                    resultadoDeletarEvento.textContent = `Erro ao deletar: ${erro.message}`;
-                    resultadoDeletarEvento.style.color = "red";
-                }
+            } catch {
+                console.error('Falha ao excluir evento.');
+                showFeedback(resultadoDeletarEvento, 'Não foi possível excluir o evento', 'Confira o título e tente novamente.', 'error');
             }
         });
     };
