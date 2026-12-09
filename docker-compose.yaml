@@ -42,6 +42,17 @@ services:
       REDIS_URL: redis://redis:6379
     command: sh -c "sleep 5 && alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dockerfile.frontend
+    container_name: eventhub_frontend
+    restart: always
+    ports:
+       - "5500:80"
+    depends_on:
+      - fastapi-app
+
 volumes:
   pg_data:
   redis_data:

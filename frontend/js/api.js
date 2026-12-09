@@ -3,7 +3,7 @@ const API_BASE_URL = 'http://127.0.0.1:8000';
 
 export const api = {
   // --- ROTA DE LOGIN ---
-  fazerLoginBackend: async (email, senha) => {
+  fazerAcessoBackend: async (email, senha) => {
     const formData = new URLSearchParams();
     formData.append('username', email); 
     formData.append('password', senha);
@@ -20,7 +20,7 @@ export const api = {
     const data = await response.json();
     
     if (!response.ok) {
-      throw new Error(data.detail || 'Erro no login');
+      throw new Error(data.detail || 'Erro no acesso');
     }
     
     return data; 
@@ -273,7 +273,7 @@ export const api = {
         // Se o refresh token também expirou, desloga o usuário
         localStorage.removeItem('token');
         localStorage.removeItem('refresh_token');
-        window.location.href = '/login.html';
+        window.location.href = '/index.html#acesso';
         return false;
       }
     },

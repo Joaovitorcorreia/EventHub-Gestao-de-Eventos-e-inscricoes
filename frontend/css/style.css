@@ -310,7 +310,7 @@ a:focus-visible {
     outline-offset: 3px;
 }
 
-.feedback-result:not(:empty) {
+.resultado-feedback:not(:empty) {
     display: grid;
     gap: 5px;
     margin-top: 5px;
@@ -323,22 +323,22 @@ a:focus-visible {
     line-height: 1.5;
 }
 
-.feedback-result[data-state="success"] {
+.resultado-feedback[data-estado="sucesso"] {
     border-color: #c8e3d7;
     background: #f2faf6;
 }
 
-.feedback-result[data-state="warning"] {
+.resultado-feedback[data-estado="aviso"] {
     border-color: #ead9b5;
     background: #fffaf0;
 }
 
-.feedback-result[data-state="error"] {
+.resultado-feedback[data-estado="erro"] {
     border-color: #efcfcb;
     background: #fff7f6;
 }
 
-.feedback-title {
+.titulo-feedback {
     margin: 0;
     color: var(--color-ink);
     font-size: 0.94rem;
@@ -346,24 +346,24 @@ a:focus-visible {
     letter-spacing: -0.01em;
 }
 
-.feedback-result[data-state="success"] > .feedback-title {
+.resultado-feedback[data-estado="sucesso"] > .titulo-feedback {
     color: var(--color-primary-hover);
 }
 
-.feedback-result[data-state="warning"] > .feedback-title {
+.resultado-feedback[data-estado="aviso"] > .titulo-feedback {
     color: var(--color-warning);
 }
 
-.feedback-result[data-state="error"] > .feedback-title {
+.resultado-feedback[data-estado="erro"] > .titulo-feedback {
     color: #a33e36;
 }
 
-.feedback-message {
+.mensagem-feedback {
     margin: 0;
     color: var(--color-muted);
 }
 
-.feedback-list {
+.lista-feedback {
     display: grid;
     gap: 10px;
     margin: 8px 0 0;
@@ -371,7 +371,7 @@ a:focus-visible {
     list-style: none;
 }
 
-.feedback-list > li {
+.lista-feedback > li {
     min-width: 0;
     padding: 12px;
     border: var(--border-subtle);
@@ -379,20 +379,20 @@ a:focus-visible {
     background: var(--color-surface);
 }
 
-.feedback-item-title {
+.titulo-item-feedback {
     margin: 0 0 7px;
     color: var(--color-ink);
     font-size: 0.9rem;
     font-weight: 700;
 }
 
-.feedback-line {
+.linha-feedback {
     margin: 4px 0 0;
     color: var(--color-muted);
     font-size: 0.84rem;
 }
 
-.feedback-line strong {
+.linha-feedback strong {
     color: #354744;
 }
 

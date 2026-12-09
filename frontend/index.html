@@ -22,23 +22,23 @@
         <nav class="primary-nav" aria-label="Navegação principal">
             <div class="nav-inner">
                 <a href="#cadastro">Usuários</a>
-                <a href="#esqueciSenha">Recuperar senha</a>
+                <a href="#recuperarSenha">Recuperar senha</a>
                 <a href="#evento">Eventos</a>
                 <a href="#inscricoes">Inscrições</a>
                 <a href="#eventosDisponiveis">Explorar eventos</a>
-                <a href="#inscricoesAdmin">Administração</a>
-                <a href="#login">Entrar</a>
+                <a href="#administracaoInscricoes">Administração</a>
+                <a href="#acesso">Entrar</a>
             </div>
         </nav>
         <main id="conteudo" class="page-shell">
             <section id="cadastro" aria-labelledby="usuarios-titulo">
                 <h2 id="usuarios-titulo">Gerenciamento de Usuários</h2>
-                <form id="cadastroForm"><h3>Cadastrar Usuário</h3>
+                <form id="formularioCadastro"><h3>Cadastrar Usuário</h3>
 
                     <label for="nome">Nome:</label>
                     <input type="text" id="nome" name="nome" required>
 
-                    <label for="email">Email:</label>
+                    <label for="email">E-mail:</label>
                     <input type="email" id="email" name="email" required>
 
                     <label for="senha">Senha:</label>
@@ -51,19 +51,19 @@
                     </select>
 
                     <button type="submit">Cadastrar</button>
-                    <div id="cadastroUsuarioResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoCadastroUsuario" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="verificarForm"><h3>Verificar Usuário</h3>
+                <form id="formularioVerificar"><h3>Verificar Usuário</h3>
                     <p><span>ATENÇÃO</span>: Para verificar seu cadastro, você precisa estar logado.</p>
                     <button type="submit">Verificar</button>
-                    <div id="verificarUsuarioResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoVerificarUsuario" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="atualizarForm"><h3>Atualizar Usuário</h3>
+                <form id="formularioAtualizar"><h3>Atualizar Usuário</h3>
                     <p><span>ATENÇÃO</span>: Para atualizar seu cadastro, você precisa estar logado.</p>
                     <p><span>OBSERVAÇÃO</span>: Nenhum campo é obrigatório. Preencha apenas os dados que deseja atualizar.</p>
-                    <label for="novo-email">Novo Email:</label>
+                    <label for="novo-email">Novo E-mail:</label>
                     <input type="email" id="novo-email" name="novo-email">
 
                     <label for="novo-nome">Novo Nome:</label>
@@ -78,30 +78,30 @@
                         <option value="Participante">Participante</option>
                     </select>
                     <button type="submit">Atualizar</button>
-                    <div id="atualizarUsuarioResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoAtualizarUsuario" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="deletarForm"><h3>Deletar Usuário</h3>
-                    <p><span>ATENÇÃO</span>: Para deletar seu cadastro, você precisa estar logado.</p>
-                    <p><span>ATENÇÃO ORGANIZADORES</span>: Se você deletar seu cadastro, <span>TODOS</span> os eventos que você criou serão deletados também.</p>
-                    <button type="submit">Deletar</button>
-                    <div id="deletarUsuarioResultado" role="status" aria-live="polite"></div>
+                <form id="formularioExcluir"><h3>Excluir Usuário</h3>
+                    <p><span>ATENÇÃO</span>: Para excluir seu cadastro, você precisa estar conectado.</p>
+                    <p><span>ATENÇÃO ORGANIZADORES</span>: Se você excluir seu cadastro, <span>TODOS</span> os eventos que você criou serão excluídos também.</p>
+                    <button type="submit">Excluir</button>
+                    <div id="resultadoExcluirUsuario" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
-            <section id="esqueciSenha" aria-labelledby="recuperar-senha-titulo">
+            <section id="recuperarSenha" aria-labelledby="recuperar-senha-titulo">
                 <h2 id="recuperar-senha-titulo">Recuperar Senha</h2>
-                <form id="formEsqueciSenha">
+                <form id="formularioRecuperarSenha">
                     <label for="email-recuperacao">E-mail:</label>
                     <input type="email" id="email-recuperacao" required>
                     <button type="submit">Enviar Link</button>
-                    <div id="resultadoEsqueciSenha" role="status" aria-live="polite"></div>
+                    <div id="resultadoRecuperarSenha" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
             <section id="evento" aria-labelledby="eventos-titulo">
                 <h2 id="eventos-titulo">Gerenciamento de Eventos</h2>
-                <form id="criarEventoForm"><h3>Criar Evento</h3>
+                <form id="formularioCriarEvento"><h3>Criar Evento</h3>
                     <p><span>ATENÇÃO</span>: Para criar um evento, você precisa estar logado e ser um organizador.</p>
                     <p><span>OBSERVAÇÃO</span>: O email do organizador será preenchido automaticamente com o email do usuário logado.</p>
                     <p><span>ORIENTAÇÃO</span>: Quando a data do evento passar, ele será automaticamente removido do sistema.</p>
@@ -111,7 +111,7 @@
                     <label for="descricao-evento">Descrição do Evento:</label>
                     <textarea id="descricao-evento" name="descricao-evento" required></textarea>
 
-                    <label for="email-organizador">Email do Organizador:</label>
+                    <label for="email-organizador">E-mail do Organizador:</label>
                     <input type="email" id="email-organizador" name="email-organizador" required>
 
                     <label for="data-evento">Data do Evento:</label>
@@ -121,16 +121,16 @@
                     <input type="number" id="capacidade-evento" name="capacidade-evento" required>
 
                     <button type="submit">Criar Evento</button>
-                    <div id="criarEventoResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoCriarEvento" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="listarEventosForm"><h3>Verificar Eventos</h3>
+                <form id="formularioListarEventos"><h3>Verificar Eventos</h3>
                     <p><span>ATENÇÃO</span>: Para verificar os eventos, você precisa estar logado.</p>
                     <button type="submit">Verificar Eventos</button>
-                    <div id="listarEventosResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoListarEventos" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="atualizar-evento"><h3>Atualizar Evento</h3>
+                <form id="formularioAtualizarEvento"><h3>Atualizar Evento</h3>
                     <p><span>ATENÇÃO</span>: Para atualizar um evento, você precisa estar logado e ser o organizador do evento.</p>
                     <p><span>OBSERVAÇÃO</span>: Nenhum campo é obrigatório. Preencha apenas os dados que deseja atualizar.</p>
 
@@ -150,55 +150,55 @@
                     <input type="datetime-local" id="nova-data-evento" name="nova-data-evento">
 
                     <button type="submit">Atualizar Evento</button>
-                    <div id="atualizarEventoResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoAtualizarEvento" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="deletar-evento"><h3>Deletar Evento</h3>
-                    <p><span>ATENÇÃO</span>: Para deletar um evento, você precisa estar logado e ser o organizador do evento.</p>
+                <form id="formularioExcluirEvento"><h3>Excluir Evento</h3>
+                    <p><span>ATENÇÃO</span>: Para excluir um evento, você precisa estar conectado e ser o organizador do evento.</p>
                     <label for="titulo-evento-deletar">Título do Evento:</label>
                     <input type="text" id="titulo-evento-deletar" name="titulo-evento-deletar" required>
 
-                    <button type="submit">Deletar Evento</button>
-                    <div id="deletarEventoResultado" role="status" aria-live="polite"></div>
+                    <button type="submit">Excluir Evento</button>
+                    <div id="resultadoExcluirEvento" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
             <section id="inscricoes" aria-labelledby="inscricoes-titulo">
                 <h2 id="inscricoes-titulo">Gerenciamento de Inscrições</h2>
-                <form id="inscreverForm"><h3>Inscrever-se em um Evento</h3>
+                <form id="formularioInscricao"><h3>Inscrever-se em um Evento</h3>
                     <p><span>ATENÇÃO</span>: Para se inscrever em um evento, você precisa estar logado e ser um participante.</p>
                     <label for="titulo-evento-inscricao">Título do Evento:</label>
                     <input type="text" id="titulo-evento-inscricao" name="titulo-evento-inscricao" required>
 
                     <button type="submit">Inscrever-se</button>
-                    <div id="inscreverResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoInscricao" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="listarInscricoesForm"><h3>Verificar Inscrições</h3>
+                <form id="formularioListarInscricoes"><h3>Verificar Inscrições</h3>
                     <p><span>ATENÇÃO</span>: Para verificar suas inscrições, você precisa estar logado.</p>
                     <button type="submit">Verificar Inscrições</button>
-                    <div id="listarInscricoesResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoListarInscricoes" role="status" aria-live="polite"></div>
                 </form>
 
-                <form id="cancelarInscricaoForm"><h3>Cancelar Inscrição</h3>
+                <form id="formularioCancelarInscricao"><h3>Cancelar Inscrição</h3>
                     <p><span>ATENÇÃO</span>: Para cancelar sua inscrição, você precisa estar logado.</p>
                     <label for="titulo-evento-cancelar">Título do Evento:</label>
                     <input type="text" id="titulo-evento-cancelar" name="titulo-evento-cancelar" required>
 
                     <button type="submit">Cancelar Inscrição</button>
-                    <div id="cancelarInscricaoResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoCancelarInscricao" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
             <section id="eventosDisponiveis" aria-labelledby="eventos-disponiveis-titulo">
                 <h2 id="eventos-disponiveis-titulo">Eventos Disponíveis</h2>
                 <div class="form-grid">
-                    <form id="listarEventosDisponiveisForm"><h3>Verificar Eventos Disponíveis</h3>
+                    <form id="formularioListarEventosDisponiveis"><h3>Verificar Eventos Disponíveis</h3>
                         <p><span>ATENÇÃO</span>: Para verificar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
                         <button type="submit">Verificar Eventos Disponíveis</button>
                     </form>
 
-                    <form id="filtrarEventosForm"><h3>Filtrar Eventos Disponíveis</h3>
+                    <form id="formularioFiltrarEventos"><h3>Filtrar Eventos Disponíveis</h3>
                         <p><span>ATENÇÃO</span>: Para filtrar os eventos disponíveis, você precisa estar logado e ser um participante.</p>
                         <label for="filtro-titulo">Filtrar por Título:</label>
                         <input type="text" id="filtro-titulo" name="filtro-titulo">
@@ -206,7 +206,7 @@
                         <label for="filtro-descricao">Filtrar por Descrição:</label>
                         <input type="text" id="filtro-descricao" name="filtro-descricao">
 
-                        <label for="filtro-organizador-email">Filtrar por Email do Organizador:</label>
+                        <label for="filtro-organizador-email">Filtrar por E-mail do Organizador:</label>
                         <input type="email" id="filtro-organizador-email" name="filtro-organizador-email">
 
                         <label for="filtro-dia">Dia:</label>
@@ -223,18 +223,18 @@
 
                         <button type="submit">Filtrar Eventos Disponíveis</button>
                     </form>
-                    <div id="eventosDisponiveisResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoEventosDisponiveis" role="status" aria-live="polite"></div>
                 </div>
             </section>
 
-            <section id="inscricoesAdmin" aria-labelledby="inscricoes-admin-titulo">
-                <h2 id="inscricoes-admin-titulo">Gerenciamento de Inscrições (Admin)</h2>
-                <form id="listarInscricoesAdminForm"><h3>Alterar Inscrições de um Evento</h3>
+            <section id="administracaoInscricoes" aria-labelledby="inscricoes-admin-titulo">
+                <h2 id="inscricoes-admin-titulo">Gerenciamento de Inscrições (Administração)</h2>
+                <form id="formularioAdministrarInscricoes"><h3>Alterar Inscrições de um Evento</h3>
                     <p><span>ATENÇÃO</span>: Para alterar as inscrições de um evento, você precisa estar logado e ser o organizador do evento.</p>
                     <label for="titulo-evento-inscricao-admin">Título do Evento:</label>
                     <input type="text" id="titulo-evento-inscricao-admin" name="titulo-evento-inscricao-admin" required>
 
-                    <label for="email-participante-inscricao-admin">Email do Participante:</label>
+                    <label for="email-participante-inscricao-admin">E-mail do Participante:</label>
                     <input type="email" id="email-participante-inscricao-admin" name="email-participante-inscricao-admin" required>
 
                     <label for="novo-status-participante">Novo Status do Participante:</label>
@@ -245,27 +245,27 @@
                     </select>
 
                     <button type="submit">Alterar Status</button>
-                    <div id="listarInscricoesAdminResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoAdministrarInscricoes" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
-            <section id="login" aria-labelledby="login-titulo">
-                <h2 id="login-titulo">Login</h2>
-                <form id="loginForm">
-                    <label for="loginEmail">Email:</label>
-                    <input type="email" id="loginEmail" name="loginEmail" required>
+            <section id="acesso" aria-labelledby="acesso-titulo">
+                <h2 id="acesso-titulo">Acesso</h2>
+                <form id="formularioAcesso">
+                    <label for="emailAcesso">E-mail:</label>
+                    <input type="email" id="emailAcesso" name="emailAcesso" required>
 
-                    <label for="loginSenha">Senha:</label>
-                    <input type="password" id="loginSenha" name="loginSenha" required>
+                    <label for="senhaAcesso">Senha:</label>
+                    <input type="password" id="senhaAcesso" name="senhaAcesso" required>
 
                     <button type="submit">Entrar</button>
-                    <div id="loginResultado" role="status" aria-live="polite"></div>
+                    <div id="resultadoAcesso" role="status" aria-live="polite"></div>
                 </form>
             </section>
         </main>
     </body>
-    <script type="module" src="js/main_user_e_login.js"></script>
-    <script type="module" src="js/main_eventos.js"></script>
-    <script type="module" src="js/main_inscricoes.js"></script>
-    <script type="module" src="js/main_mudar_senha.js"></script>
+    <script type="module" src="js/usuario_e_acesso.js"></script>
+    <script type="module" src="js/eventos.js"></script>
+    <script type="module" src="js/inscricoes.js"></script>
+    <script type="module" src="js/recuperar_senha.js"></script>
 </html>

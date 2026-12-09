@@ -1,19 +1,19 @@
 import { api } from './api.js';
 import {
-    appendFeedbackList,
-    createFeedbackLine,
-    createFeedbackTitle,
-    formatFeedbackDate,
-    showFeedback
+    adicionarListaFeedback,
+    criarLinhaFeedback,
+    criarTituloFeedback,
+    formatarDataFeedback,
+    mostrarFeedback
 } from './feedback.js';
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    const formCadastroEvento = document.getElementById('criarEventoForm');
-    const resultadoCadastroEvento = document.getElementById('criarEventoResultado');
+    const formCadastroEvento = document.getElementById('formularioCriarEvento');
+    const resultadoCadastroEvento = document.getElementById('resultadoCriarEvento');
     if (formCadastroEvento) {
         const inputEmailOrganizador = document.getElementById('email-organizador');
-        const emailLogado = localStorage.getItem('loginEmail');
+        const emailLogado = localStorage.getItem('emailAcesso');
         if (inputEmailOrganizador && emailLogado) {
             inputEmailOrganizador.value = emailLogado;
         }
@@ -23,8 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const token = localStorage.getItem('token');
             if (!token) {
-                showFeedback(resultadoCadastroEvento, 'Acesso necessário', 'Entre na sua conta para cadastrar um evento.', 'error');
-                window.location.hash = 'login';
+                mostrarFeedback(resultadoCadastroEvento, 'Acesso necessário', 'Entre na sua conta para cadastrar um evento.', 'erro');
+                window.location.hash = 'acesso';
                 return;
             }
 
@@ -43,65 +43,65 @@ document.addEventListener('DOMContentLoaded', () => {
                 capacidade: document.getElementById('capacidade-evento').value
             };
 
-            showFeedback(resultadoCadastroEvento, 'Criando evento', 'Aguarde enquanto salvamos os dados.', 'loading');
+            mostrarFeedback(resultadoCadastroEvento, 'Criando evento', 'Aguarde enquanto salvamos os dados.', 'carregamento');
 
             try {
                 await api.cadastrarEvento(dadosEvento);
-                showFeedback(resultadoCadastroEvento, 'Evento criado', 'Seu evento foi cadastrado com sucesso.');
+                mostrarFeedback(resultadoCadastroEvento, 'Evento criado', 'Seu evento foi cadastrado com sucesso.');
             } catch {
                 console.error('Falha ao cadastrar evento.');
-                showFeedback(resultadoCadastroEvento, 'Não foi possível criar o evento', 'Confira os dados e tente novamente.', 'error');
+                mostrarFeedback(resultadoCadastroEvento, 'Não foi possível criar o evento', 'Confira os dados e tente novamente.', 'erro');
             }
         });
     }
 
-    const formListarEventos = document.getElementById('listarEventosForm');
-    const resultadoListarEventos = document.getElementById('listarEventosResultado');
+    const formListarEventos = document.getElementById('formularioListarEventos');
+    const resultadoListarEventos = document.getElementById('resultadoListarEventos');
     if (formListarEventos) {
         formListarEventos.addEventListener('submit', async (event) => {
             event.preventDefault();
             const token = localStorage.getItem('token');
             if (!token) {
-                showFeedback(resultadoListarEventos, 'Acesso necessário', 'Entre na sua conta para consultar seus eventos.', 'error');
-                window.location.hash = 'login';
+                mostrarFeedback(resultadoListarEventos, 'Acesso necessário', 'Entre na sua conta para consultar seus eventos.', 'erro');
+                window.location.hash = 'acesso';
                 return;
             }
 
-            showFeedback(resultadoListarEventos, 'Consultando eventos', 'Aguarde enquanto carregamos seus eventos.', 'loading');
+            mostrarFeedback(resultadoListarEventos, 'Consultando eventos', 'Aguarde enquanto carregamos seus eventos.', 'carregamento');
             try {
                 const eventos = await api.verificarEvento();
 
                 if (!Array.isArray(eventos)) throw new TypeError('Formato de eventos inválido.');
                 if (eventos.length === 0) {
-                    showFeedback(resultadoListarEventos, 'Nenhum evento cadastrado', 'Seus eventos serão exibidos aqui quando forem criados.');
+                    mostrarFeedback(resultadoListarEventos, 'Nenhum evento cadastrado', 'Seus eventos serão exibidos aqui quando forem criados.');
                     return;
                 }
 
                 const quantidade = eventos.length === 1 ? '1 evento encontrado.' : `${eventos.length} eventos encontrados.`;
-                showFeedback(resultadoListarEventos, 'Seus eventos', quantidade);
-                appendFeedbackList(resultadoListarEventos, eventos, (item, evento) => {
-                    item.append(createFeedbackTitle(evento.titulo));
-                    item.append(createFeedbackLine('Descrição', evento.descricao));
-                    item.append(createFeedbackLine('Data', formatFeedbackDate(evento.data)));
-                    item.append(createFeedbackLine('Capacidade', evento.capacidade));
+                mostrarFeedback(resultadoListarEventos, 'Seus eventos', quantidade);
+                adicionarListaFeedback(resultadoListarEventos, eventos, (item, evento) => {
+                    item.append(criarTituloFeedback(evento.titulo));
+                    item.append(criarLinhaFeedback('Descrição', evento.descricao));
+                    item.append(criarLinhaFeedback('Data', formatarDataFeedback(evento.data)));
+                    item.append(criarLinhaFeedback('Capacidade', evento.capacidade));
                 });
             } catch {
                 console.error('Falha ao consultar eventos cadastrados.');
-                showFeedback(resultadoListarEventos, 'Não foi possível consultar os eventos', 'Tente novamente mais tarde.', 'error');
+                mostrarFeedback(resultadoListarEventos, 'Não foi possível consultar os eventos', 'Tente novamente mais tarde.', 'erro');
             }
         });
     }
 
-    const formAtualizarEvento = document.getElementById('atualizar-evento');
-    const resultadoAtualizarEvento = document.getElementById('atualizarEventoResultado');
+    const formAtualizarEvento = document.getElementById('formularioAtualizarEvento');
+    const resultadoAtualizarEvento = document.getElementById('resultadoAtualizarEvento');
     if (formAtualizarEvento) {
     formAtualizarEvento.addEventListener('submit', async (event) => {
         event.preventDefault();
         
         const token = localStorage.getItem('token');
         if (!token) {
-            showFeedback(resultadoAtualizarEvento, 'Acesso necessário', 'Entre na sua conta para atualizar um evento.', 'error');
-            window.location.hash = 'login';
+            mostrarFeedback(resultadoAtualizarEvento, 'Acesso necessário', 'Entre na sua conta para atualizar um evento.', 'erro');
+            window.location.hash = 'acesso';
             return;
         }
 
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tituloAntigo = document.getElementById('titulo-antigo-evento').value;
         
         if (!tituloAntigo) {
-            showFeedback(resultadoAtualizarEvento, 'Informe o evento', 'Digite o título atual do evento que deseja alterar.', 'warning');
+            mostrarFeedback(resultadoAtualizarEvento, 'Informe o evento', 'Digite o título atual do evento que deseja alterar.', 'aviso');
             return;
         }
 
@@ -131,55 +131,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Se nenhum campo foi preenchido, avisa o usuário
         if (Object.keys(dadosAtualizados).length === 0) {
-            showFeedback(resultadoAtualizarEvento, 'Nenhuma alteração', 'Preencha ao menos um campo para atualizar o evento.', 'warning');
+            mostrarFeedback(resultadoAtualizarEvento, 'Nenhuma alteração', 'Preencha ao menos um campo para atualizar o evento.', 'aviso');
             return;
         }
 
-        showFeedback(resultadoAtualizarEvento, 'Atualizando evento', 'Aguarde enquanto salvamos as alterações.', 'loading');
+        mostrarFeedback(resultadoAtualizarEvento, 'Atualizando evento', 'Aguarde enquanto salvamos as alterações.', 'carregamento');
 
         try {
             await api.atualizarEvento(tituloAntigo, dadosAtualizados);
             
-            showFeedback(resultadoAtualizarEvento, 'Evento atualizado', 'As alterações foram salvas com sucesso.');
+            mostrarFeedback(resultadoAtualizarEvento, 'Evento atualizado', 'As alterações foram salvas com sucesso.');
             formAtualizarEvento.reset();
 
         } catch {
             console.error('Falha ao atualizar evento.');
-            showFeedback(resultadoAtualizarEvento, 'Não foi possível atualizar o evento', 'Confira os dados e tente novamente.', 'error');
+            mostrarFeedback(resultadoAtualizarEvento, 'Não foi possível atualizar o evento', 'Confira os dados e tente novamente.', 'erro');
         }
     });
 }
-    const formDeletarEvento = document.getElementById('deletar-evento');
-const resultadoDeletarEvento = document.getElementById('deletarEventoResultado');
+    const formDeletarEvento = document.getElementById('formularioExcluirEvento');
+const resultadoDeletarEvento = document.getElementById('resultadoExcluirEvento');
     if (formDeletarEvento) {
         formDeletarEvento.addEventListener('submit', async (event) => {
             event.preventDefault();
 
             const token = localStorage.getItem('token');
             if (!token) {
-                showFeedback(resultadoDeletarEvento, 'Acesso necessário', 'Entre na sua conta para excluir um evento.', 'error');
-                window.location.hash = 'login';
+                mostrarFeedback(resultadoDeletarEvento, 'Acesso necessário', 'Entre na sua conta para excluir um evento.', 'erro');
+                window.location.hash = 'acesso';
                 return;
             }
 
             const titulo = document.getElementById('titulo-evento-deletar').value;
 
             if (!titulo) {
-                showFeedback(resultadoDeletarEvento, 'Informe o evento', 'Digite o título do evento que deseja excluir.', 'warning');
+                mostrarFeedback(resultadoDeletarEvento, 'Informe o evento', 'Digite o título do evento que deseja excluir.', 'aviso');
                 return;
             }
 
-            showFeedback(resultadoDeletarEvento, 'Excluindo evento', 'Aguarde enquanto processamos a solicitação.', 'loading');
+            mostrarFeedback(resultadoDeletarEvento, 'Excluindo evento', 'Aguarde enquanto processamos a solicitação.', 'carregamento');
 
             try {
                 await api.deletarEvento(titulo);
 
-                showFeedback(resultadoDeletarEvento, 'Evento excluído', 'O evento foi removido com sucesso.');
+                mostrarFeedback(resultadoDeletarEvento, 'Evento excluído', 'O evento foi removido com sucesso.');
                 formDeletarEvento.reset();
 
             } catch {
                 console.error('Falha ao excluir evento.');
-                showFeedback(resultadoDeletarEvento, 'Não foi possível excluir o evento', 'Confira o título e tente novamente.', 'error');
+                mostrarFeedback(resultadoDeletarEvento, 'Não foi possível excluir o evento', 'Confira o título e tente novamente.', 'erro');
             }
         });
     };

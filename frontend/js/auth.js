@@ -2,10 +2,10 @@
 import { api } from './api.js';
 
 export const auth = {
-  // 1. Fazer login e salvar o token
-  login: async (email, senha) => {
+  // 1. Fazer acesso e salvar o token
+  entrar: async (email, senha) => {
     try {
-      const data = await api.fazerLoginBackend(email, senha); // Chamaremos a API
+      const data = await api.fazerAcessoBackend(email, senha);
 
       if (!data || !data.access_token) {
         throw new Error('A API não retornou um token de acesso.');
@@ -17,7 +17,7 @@ export const auth = {
       
       return data;
     } catch (error) {
-      throw new Error(error.message || 'Erro ao fazer login');
+      throw new Error(error.message || 'Erro ao entrar');
     }
   },
 
@@ -25,7 +25,7 @@ export const auth = {
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario'); // se estiver usando
-    window.location.hash = 'login';
+    window.location.hash = 'acesso';
   },
 
   // 3. Verificar se está logado
@@ -37,8 +37,8 @@ export const auth = {
   // 4. Proteger rotas (Ex: chamar no topo de uma página restrita)
   protegerRota: () => {
     if (!auth.estaLogado()) {
-      alert("Você precisa estar logado para acessar esta página.");
-      window.location.hash = 'login';
+      alert("Você precisa estar conectado para acessar esta página.");
+      window.location.hash = 'acesso';
     }
   },
 

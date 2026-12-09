@@ -1,0 +1,10 @@
+FROM nginx:alpine
+
+# Remove a página padrão do Nginx
+RUN rm -rf /usr/share/nginx/html/*
+
+# Copia todos os arquivos para dentro do servidor Nginx
+COPY . /usr/share/nginx/html
+
+# Expõe a porta 80 (porta padrão do Nginx)
+EXPOSE 80

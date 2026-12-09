@@ -7,6 +7,7 @@ from app.models.models_usuarios import Usuario
 from app.core.security import gerar_hash_senha
 from app.schemas.schemas_mudar_senha import EsqueciSenhaSchema, ResetarSenhaSchema
 from app.api.usuarios import limiter
+from app.services.email_service import enviar_email_recuperacao
 
 senha_router = APIRouter(tags=["Recuperação de Senha"])
 
@@ -31,13 +32,9 @@ async def esqueci_senha(request: Request, data: EsqueciSenhaSchema, db: Session 
     usuario.reset_token_expira_em = datetime.now() + timedelta(minutes=15)
     db.commit()
     
-    # SIMULAÇÃO DE ENVIO DE E-MAIL
-    link_recuperacao = f"http://127.0.0.1:5500/reset-password.html?email={data.email}&token={token_seguro}"
-    print("\n" + "="*50)
-    print("📧 SIMULAÇÃO DE E-MAIL")
-    print(f"Para: {data.email}")
-    print(f"Link: {link_recuperacao}")
-    print("="*50 + "\n")
+    # ENVIO DE E-MAIL
+    link_recuperacao = f"http://127.0.0.1:5500/redefinir_senha.html?email={data.email}&token={token_seguro}"
+    await enviar_email_recuperacao(data.email, link_recuperacao)
     
     return msg_padrao
 

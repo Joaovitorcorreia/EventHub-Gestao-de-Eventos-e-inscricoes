@@ -1,63 +1,63 @@
 // essa pasta cria uma biblioteca de visuais reutilizáveis para retornar mensagens
 
-export function showFeedback(target, title, message, state = 'info') {
-    if (!target) return;
+export function mostrarFeedback(destino, titulo, mensagem, estado = 'informacao') {
+    if (!destino) return;
 
-    const heading = document.createElement('h4');
-    heading.className = 'feedback-title';
-    heading.textContent = title;
+    const elementoTitulo = document.createElement('h4');
+    elementoTitulo.className = 'titulo-feedback';
+    elementoTitulo.textContent = titulo;
 
-    const description = document.createElement('p');
-    description.className = 'feedback-message';
-    description.textContent = message;
+    const elementoDescricao = document.createElement('p');
+    elementoDescricao.className = 'mensagem-feedback';
+    elementoDescricao.textContent = mensagem;
 
-    target.replaceChildren(heading, description);
-    target.classList.add('feedback-result');
-    target.dataset.state = state;
-    target.setAttribute('role', state === 'error' ? 'alert' : 'status');
-    target.setAttribute('aria-live', state === 'error' ? 'assertive' : 'polite');
+    destino.replaceChildren(elementoTitulo, elementoDescricao);
+    destino.classList.add('resultado-feedback');
+    destino.dataset.estado = estado;
+    destino.setAttribute('role', estado === 'erro' ? 'alert' : 'status');
+    destino.setAttribute('aria-live', estado === 'erro' ? 'assertive' : 'polite');
 }
 
-export function appendFeedbackList(target, records, renderRecord) {
-    if (!target || !Array.isArray(records) || records.length === 0) return;
+export function adicionarListaFeedback(destino, registros, renderizarRegistro) {
+    if (!destino || !Array.isArray(registros) || registros.length === 0) return;
 
-    const list = document.createElement('ul');
-    list.className = 'feedback-list';
+    const lista = document.createElement('ul');
+    lista.className = 'lista-feedback';
 
-    records.forEach((record) => {
+    registros.forEach((registro) => {
         const item = document.createElement('li');
-        renderRecord(item, record);
-        list.append(item);
+        renderizarRegistro(item, registro);
+        lista.append(item);
     });
 
-    target.append(list);
+    destino.append(lista);
 }
 
-export function createFeedbackTitle(text) {
-    const heading = document.createElement('h5');
-    heading.className = 'feedback-item-title';
-    heading.textContent = text || 'Sem título';
-    return heading;
+export function criarTituloFeedback(texto) {
+    const elementoTitulo = document.createElement('h5');
+    elementoTitulo.className = 'titulo-item-feedback';
+    elementoTitulo.textContent = texto || 'Sem título';
+    return elementoTitulo;
 }
 
-export function createFeedbackLine(label, value) {
-    const line = document.createElement('p');
-    line.className = 'feedback-line';
+export function criarLinhaFeedback(rotulo, valor) {
+    const linha = document.createElement('p');
+    linha.className = 'linha-feedback';
 
-    const labelElement = document.createElement('strong');
-    labelElement.textContent = `${label}:`;
-    line.append(labelElement, document.createTextNode(` ${value ?? 'Não informado'}`));
+    const elementoRotulo = document.createElement('strong');
+    elementoRotulo.textContent = `${rotulo}:`;
+    linha.append(elementoRotulo, document.createTextNode(` ${valor ?? 'Não informado'}`));
 
-    return line;
+    return linha;
 }
 
-export function formatFeedbackDate(value) {
-    if (value === null || value === undefined || value === '') return 'Data indisponível';
+export function formatarDataFeedback(valor) {
+    if (valor === null || valor === undefined || valor === '') return 'Data indisponível';
 
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Data indisponível';
+    const data = new Date(valor);
+    if (Number.isNaN(data.getTime())) return 'Data indisponível';
 
-    return date.toLocaleString('pt-BR', {
+    return data.toLocaleString('pt-BR', {
         dateStyle: 'short',
         timeStyle: 'short'
     });
