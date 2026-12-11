@@ -227,4 +227,4 @@
 <h2>Autor: João Vitor de Jesus Correia</h2>
 
 <h2>Meu Linkedln:</h2> 
-<a href="linkedin.com/in/joão-vitor-de-jesus-correia-290aaa3b9">Clique aqui</a>
+<a href="https://www.linkedin.com/public-profile/settings/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_self_edit_contact_info%3Bnyp64sk5Q5COGOwaEfV1HQ%3D%3D">Clique aqui</a>
