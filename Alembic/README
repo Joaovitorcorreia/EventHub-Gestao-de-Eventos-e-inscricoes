@@ -1,1 +1,51 @@
-Generic single-database configuration.
+# 🗄️ Migrações de Banco de Dados (Alembic)
+
+Este diretório contém o histórico de migrações do banco de dados (PostgreSQL) gerenciado pelo *Alembic*. 
+
+O Alembic é responsável por manter a estrutura do banco de dados sincronizada com os modelos (SQLAlchemy) definidos na pasta app/models. Toda alteração estrutural no banco deve ser versionada aqui.
+
+## 🛠️ Comandos Frequentes
+
+### 1. Criar uma nova migração (Autogenerate)
+Sempre que você alterar ou criar um novo Model (ex: adicionar uma coluna, criar uma tabela), rode o comando abaixo na raiz do projeto para gerar o script de migração automaticamente:
+
+```
+alembic revision --autogenerate -m "Sua mensagem descritiva aqui"
+```
+
+Nota: O Alembic vai comparar os seus models com o banco atual e criar um arquivo na pasta versions/. Sempre revise o arquivo gerado antes de aplicá-lo, para garantir que ele não tentou apagar nada sem querer.
+
+### 2. Aplicar as migrações no banco (Upgrade)
+
+Para aplicar todas as migrações pendentes e atualizar a estrutura do banco de dados, rode:
+
+```
+alembic upgrade head
+```
+
+### 3. Desfazer a última migração (Downgrade)
+
+Se algo deu errado, você pode reverter a última alteração:
+
+```
+alembic downgrade -1
+```
+
+
+---
+
+### 🚀 Como isso funciona no Docker?
+
+No nosso ambiente conteinerizado (docker-compose.yaml), a aplicação já está configurada para rodar o comando alembic upgrade head automaticamente assim que o container do backend for iniciado.
+
+Isso garante que o banco de dados (container do PostgreSQL) esteja sempre com a estrutura mais atualizada antes da API começar a rodar.
+
+---
+
+### 📂 Estrutura desta pasta:
+
+**env.py:** Arquivo de configuração do Alembic (lê as variáveis de ambiente e o Base dos seus models).
+
+**script.py.mako:** Template usado para gerar novos arquivos de migração.
+
+**versions/:** Onde ficam salvos os históricos de migração criados. Nunca edite arquivos antigos nesta pasta.
